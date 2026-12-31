@@ -1,5 +1,5 @@
 {
- "version": 10,
+ "version": 11,
  "minAppVersion": "1.1.0",
  "files": [
   {
@@ -12,7 +12,7 @@
   },
   {
    "path": "courses.js",
-   "sha256": "ca1bd0c84eae932ee9015f6293778949b813d17002f217c67bfeffafcbb7f859"
+   "sha256": "5de179c4d96540d15ae96c0d47d22d18ca66b000542e3cc8cf569cee4a67a811"
   },
   {
    "path": "fonts.css",
@@ -52,7 +52,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "6a5bbda0474f552662f06aa11fb08e747f4fa032f737128017806bdfb86a419a"
+   "sha256": "98d79ad8cbf27c413f73fb8d6af4cff04684c9822378eac984e448f9db70754d"
   },
   {
    "path": "interp.js",
@@ -72,7 +72,15 @@
   },
   {
    "path": "style.css",
-   "sha256": "462a1648acd45150e78bdc014ccd8d11bc56c0fa0bdc978c7e79bc959f49d6a5"
+   "sha256": "937916ea8db9e97849656a0bbe488455fc11e4f1e68fef0690a51d8d6345a360"
+  },
+  {
+   "path": "teach-numpy.js",
+   "sha256": "7ca66449e977e63410cc0660602f4fdc30c98731b71c7463c3d730094ea466de"
+  },
+  {
+   "path": "teach-out.js",
+   "sha256": "fd055852f9971a686437ecde4421874e38414ae1de5e87c8fe353f2f4fd7016a"
   },
   {
    "path": "town.js",

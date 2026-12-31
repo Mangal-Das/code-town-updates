@@ -509,7 +509,7 @@ ul.tight{margin:6px 0;padding-left:20px}ul.tight li{margin:2px 0}
 .cexplain{display:grid;gap:8px;padding:14px 16px;border-radius:16px;background:var(--panel);margin-bottom:12px}
 .cexplain p{margin:0;font-size:16px;line-height:1.55}
 .cexplain code,.cqtask code{font-family:var(--mono);font-size:.9em;background:var(--bg);padding:1px 5px;border-radius:6px}
-.cpic .psvg{max-width:440px;margin:4px 0}
+.cpic .psvg{margin:4px 0}
 .clink{justify-self:start;font-weight:800;color:var(--blue)}
 .cq{display:grid;gap:6px;padding:10px 14px;border-radius:16px;border:2px solid var(--line)}
 .cqtask{font-size:16px}
@@ -527,3 +527,29 @@ a.btn{text-decoration:none}
 .cprog span{font-weight:800;color:var(--soft);font-size:14px}.cdone{color:var(--good)}
 
 .cgroup{margin:18px 0 8px;font-size:18px}
+
+/* course teaching: every function, method and attribute with an example */
+.cteach{display:grid;gap:6px;margin-bottom:14px}
+.cthead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}.cthead h3{margin:0;font-size:19px}.cthead span{font-size:13px;color:var(--soft);font-weight:700}
+.titem{border-radius:14px;background:var(--panel);border:2px solid transparent}
+.titem[open]{border-color:var(--line);background:var(--bg)}
+.titem summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:10px 14px;min-height:44px}
+.titem summary::-webkit-details-marker{display:none}
+.titem summary::before{content:'▸';color:var(--soft);font-weight:800}.titem[open] summary::before{content:'▾'}
+.titem summary code{font-family:var(--mono);font-weight:700;font-size:14px;color:var(--ink)}
+.titem summary span{font-size:14px;color:var(--soft)}
+.titem summary span code{font-weight:500;font-size:13px}
+.tbody{display:grid;gap:8px;padding:0 16px 14px}
+.tbody p{margin:0;line-height:1.55}
+.tbody code{font-family:var(--mono);font-size:.9em;background:var(--panel);padding:1px 5px;border-radius:6px}
+.tparams{border-collapse:collapse;font-size:14px;width:100%;max-width:720px}
+.tparams th{text-align:left;font-size:12px;color:var(--soft);padding:4px 8px;border-bottom:2px solid var(--line)}
+.tparams td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tlbl{font-size:12px;font-weight:800;color:var(--soft);margin:2px 0}
+.tcode,.tout{margin:0;white-space:pre-wrap;overflow-x:auto}
+.tout{font-family:var(--mono);font-size:14px;line-height:1.5;padding:8px 12px;border-radius:10px;background:var(--ed-bg);color:var(--ed-fg);border:1px dashed var(--line)}
+.tex{display:grid;gap:4px;justify-items:start}.tex>pre{width:100%}
+.trun{display:grid;gap:6px;width:100%}.trun[hidden]{display:none}
+.tedit{width:100%;font-family:var(--mono);font-size:15px;line-height:1.5;padding:8px 12px;border-radius:10px;border:2px solid var(--blue);background:var(--ed-bg);color:var(--ed-fg);resize:vertical;tab-size:4}
+.cprac{margin:6px 0 10px;font-size:19px}
+.titem[open] summary span{display:none}

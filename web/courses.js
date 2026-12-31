@@ -53,7 +53,7 @@
     if (opt.label) s += `<text x="${ox}" y="${oy - 8}" class="pt pb">${esc(opt.label)}</text>`;
     return { s, w: ox + cols * (c + gap), h: oy + rows * (c + gap) };
   }
-  function pics(parts, W, H, extra) { return `<svg class="psvg" viewBox="0 0 ${W} ${H}">${parts.map(p => p.s).join('')}${extra || ''}</svg>`; }
+  function pics(parts, W, H, extra) { return `<svg class="psvg" viewBox="0 0 ${W} ${H}" style="max-width:${W}px">${parts.map(p => p.s).join('')}${extra || ''}</svg>`; }
   const T = (x, y, t, cls) => `<text x="${x}" y="${y}" class="pt ${cls || ''}" text-anchor="middle">${esc(t)}</text>`;
   const arrow = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:var(--coral);stroke-width:3" marker-end="url(#carr)"/>`;
   const DEFS = '<defs><marker id="carr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--coral)"/></marker></defs>';
@@ -77,7 +77,7 @@
     flatten() { const a = tray([[1, 2], [3, 4]], null, { label: '(2, 2)' }), b = tray([[1, 2, 3, 4]], () => 1, { ox: 140, label: 'flatten: (4,)' }); return pics([a, b], 330, 130); },
     eye() { const a = tray([[1, 0, 0], [0, 1, 0], [0, 0, 1]], (i, j) => (i === j ? 2 : 0), { label: 'np.eye(3)' }), b = tray([[4, 0, 0], [0, 7, 0], [0, 0, 2]], (i, j) => (i === j ? 1 : 0), { ox: 200, label: 'np.diag([4, 7, 2])' }); return pics([a, b], 350, 170); },
     outer() { const t = tray([[11, 21, 31], [12, 22, 32]], null, { ox: 80, oy: 60 }); return pics([t], 300, 160, T(100, 30, 'b = [10, 20, 30] across') + T(40, 85, '1') + T(40, 131, '2') + T(28, 108, 'a')); },
-    table() { const rows = [['Asha', 15, 52.5], ['Ben', 14, 48.0]]; let s = ['name', 'age', 'weight'].map((h, j) => T(70 + j * 90, 24, h, 'pb')).join(''); rows.forEach((r, i) => r.forEach((v, j) => { s += `<rect x="${30 + j * 90}" y="${34 + i * 42}" width="82" height="36" rx="8" style="fill:${j === 1 ? 'var(--hi)' : 'var(--panel2)'};stroke:var(--woodDk)"/>` + T(71 + j * 90, 57 + i * 42, v, 'pb'); })); return `<svg class="psvg" viewBox="0 0 310 130">${s}${T(160, 124, "x['age'] is the pale column")}</svg>`; },
+    table() { const rows = [['Asha', 15, 52.5], ['Ben', 14, 48.0]]; let s = ['name', 'age', 'weight'].map((h, j) => T(70 + j * 90, 24, h, 'pb')).join(''); rows.forEach((r, i) => r.forEach((v, j) => { s += `<rect x="${30 + j * 90}" y="${34 + i * 42}" width="82" height="36" rx="8" style="fill:${j === 1 ? 'var(--hi)' : 'var(--panel2)'};stroke:var(--woodDk)"/>` + T(71 + j * 90, 57 + i * 42, v, 'pb'); })); return `<svg class="psvg" viewBox="0 0 310 130" style="max-width:310px">${s}${T(160, 124, "x['age'] is the pale column")}</svg>`; },
     accum() { const a = tray([[3, 1, 4, 1, 5]], null, { label: 'a' }), b = tray([[3, 4, 8, 9, 14]], () => 1, { oy: 110, label: 'np.add.accumulate(a)' }); return pics([a, b], 270, 170); },
     mse() { const a = tray([[1, 1, 2]], null, { label: 'predicted' }), b = tray([[1, 2, 3]], null, { oy: 110, label: 'labels' }), c = tray([[0, 1, 1]], () => 2, { ox: 200, oy: 70, label: '(p - l) ** 2' }); return pics([a, b, c], 350, 170, T(260, 160, 'mean = 0.667')); },
   };
@@ -422,9 +422,36 @@ else:
   function unitPage(el, course, unit, makeLab) {
     const docsUrl = (unit.page || course.docs) + (unit.anchor ? '#' + unit.anchor : '');
     const p = prog(course), up = p[unit.id] || (p[unit.id] = { right: 0, kinds: {} });
+    const items = (window.Teach && window.Teach.TEACH[unit.id]) || [];
+    const outs = window.TeachOut || {};
+    const fmt = t => esc(t).replace(/`([^`]+)`/g, '<code>$1</code>');
+    const teachHTML = items.length ? `<div class="cteach"><div class="cthead"><h3>Everything this page covers</h3><span>${items.length} topics, each with an example and its output</span><button class="link" data-c="all">Open all</button></div>${items.map((it, i) => `<details class="titem" data-i="${i}"${i === 0 ? ' open' : ''}><summary><code>${esc(it.n)}</code><span>${fmt(it.what.split('. ')[0].replace(/\.$/, ''))}</span></summary>
+        <div class="tbody"><p>${fmt(it.what)}</p>${it.params.length ? `<table class="tparams"><tr><th>Parameter</th><th>What it means</th></tr>${it.params.map(([a, b]) => `<tr><td><code>${esc(a)}</code></td><td>${fmt(b)}</td></tr>`).join('')}</table>` : ''}${it.ret ? `<p class="tret"><b>Gives back:</b> ${fmt(it.ret)}</p>` : ''}
+        <div class="tex"><div class="tlbl">Example${it.np2 ? ' (needs NumPy 2, so it shows NumPy 2 output and has no Try it here)' : ''}</div><pre class="math tcode">${esc(it.code)}</pre>${outs[unit.id + ':' + i] !== undefined ? `<div class="tlbl">Output</div><pre class="tout">${esc(outs[unit.id + ':' + i]) || '(prints nothing)'}</pre>` : ''}${it.np2 ? '' : '<button class="btn" data-try>Try it</button>'}<div class="trun" hidden><textarea class="tedit" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea><div class="cqbtns"><button class="btn go" data-run>Run</button><button class="link" data-reset>Back to the example</button></div><pre class="tout tlive"></pre></div></div></div></details>`).join('')}</div>` : '';
     el.insertAdjacentHTML('beforeend', `
-      <div class="cexplain">${unit.explain.map(x => `<p>${x}</p>`).join('')}${unit.pic && PIC[unit.pic] ? `<div class="cpic">${PIC[unit.pic]()}</div>` : ''}<a class="clink" href="${docsUrl}" target="_blank" rel="noopener">${unit.page ? 'Read this page' : 'Read this part'} of the NumPy docs</a></div>
+      <div class="cexplain">${unit.explain.map(x => `<p>${x}</p>`).join('')}${unit.pic && PIC[unit.pic] ? `<div class="cpic">${PIC[unit.pic]()}</div>` : ''}<a class="clink" href="${docsUrl}" target="_blank" rel="noopener">${unit.page ? 'Read this page' : 'Read this part'} of the NumPy docs</a></div>${teachHTML}<h3 class="cprac">Practice: write it yourself</h3>
       <div id="clab"></div>`);
+    // Try it: each example opens in a small editor and runs in real Python.
+    el.querySelectorAll('.titem').forEach(d => {
+      const it = items[+d.dataset.i], tb = d.querySelector('[data-try]');
+      if (!tb) return;
+      const box = d.querySelector('.trun'), ed = d.querySelector('.tedit'), out = d.querySelector('.tlive');
+      const size = () => { ed.rows = Math.max(3, ed.value.split('\n').length + 1); };
+      tb.onclick = () => { box.hidden = false; tb.hidden = true; ed.value = it.code; size(); ed.focus(); };
+      ed.addEventListener('input', size);
+      ed.addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); const p = ed.selectionStart; ed.setRangeText('    ', p, ed.selectionEnd, 'end'); } if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') d.querySelector('[data-run]').click(); });
+      d.querySelector('[data-reset]').onclick = () => { ed.value = it.code; size(); out.textContent = ''; };
+      d.querySelector('[data-run]').onclick = async () => {
+        if (!window.RealPy) { out.textContent = 'Real Python is not available here.'; return; }
+        out.textContent = 'Running in real Python...';
+        try {
+          const r = await RealPy.run(ed.value, t => { if (t) out.textContent = t; });
+          out.textContent = (r.out || '') + (r.error ? (r.out ? '\n' : '') + r.error.type + ' on line ' + r.error.line + ': ' + r.error.msg : '') || '(prints nothing)';
+        } catch (e) { out.textContent = 'Real Python could not start. Check your internet connection and try again.'; }
+      };
+    });
+    const allBtn = el.querySelector('[data-c=all]');
+    if (allBtn) allBtn.onclick = () => { const ds = el.querySelectorAll('.titem'), open = ![...ds].every(x => x.open); ds.forEach(x => { x.open = open; }); allBtn.textContent = open ? 'Close all' : 'Open all'; };
     // The question card sits at the top of the lab, so it stays on screen while you type.
     const card = document.createElement('div');
     card.className = 'cq';
