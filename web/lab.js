@@ -148,8 +148,57 @@
     r.style.setProperty('--ed-lh', Math.round(SIZES[look.size].px * 1.5) + 'px');
     document.querySelectorAll('.sizeName').forEach(e => { e.textContent = SIZES[look.size].name; });
     document.querySelectorAll('[data-theme-pick]').forEach(b => b.classList.toggle('on', b.dataset.themePick === look.theme));
+    applyWordColors();
     editors.forEach(c => { if (document.body.contains(c.getWrapperElement())) c.refresh(); else editors.delete(c); });
     try { localStorage.setItem('ct-ed-theme', look.theme); localStorage.setItem('ct-ed-size', String(look.size)); } catch (e) { /* ignore */ }
+  }
+  // Word colours: Mangal can pick a colour for each kind of word, remembered per theme.
+  const KINDS = [
+    { k: 'kw', v: '--ed-kw', name: 'Keywords', eg: 'import if for def' },
+    { k: 'bi', v: '--ed-bi', name: 'Built-in functions', eg: 'print len range' },
+    { k: 'def', v: '--ed-def', name: 'Function names', eg: 'def area' },
+    { k: 'var', v: '--ed-var', name: 'Variable names', eg: 'name total' },
+    { k: 'str', v: '--ed-str', name: 'Strings', eg: '"hello"' },
+    { k: 'num', v: '--ed-num', name: 'Numbers', eg: '3.14' },
+    { k: 'cmt', v: '--ed-cmt', name: 'Comments', eg: '# a note' }
+  ];
+  let wordColors = {};
+  try { wordColors = JSON.parse(localStorage.getItem('ct-ed-colors') || '{}') || {}; } catch (e) { wordColors = {}; }
+  function themeColors() { return wordColors[look.theme] || {}; }
+  function toHex(c) {
+    const m = String(c).match(/\d+(\.\d+)?/g); if (!m || m.length < 3) return '#000000';
+    return '#' + m.slice(0, 3).map(x => Math.round(+x).toString(16).padStart(2, '0')).join('');
+  }
+  function effectiveColor(kind) {
+    const pr = document.createElement('span');
+    pr.style.cssText = 'position:absolute;visibility:hidden;color:var(' + kind.v + (kind.k === 'var' ? ',var(--ed-fg)' : '') + ')';
+    document.body.appendChild(pr); const c = getComputedStyle(pr).color; pr.remove(); return toHex(c);
+  }
+  function applyWordColors() {
+    const r = document.documentElement, mine = themeColors();
+    KINDS.forEach(kd => { if (mine[kd.k]) r.style.setProperty(kd.v, mine[kd.k]); else r.style.removeProperty(kd.v); });
+    if (!document.body) return;
+    const any = Object.keys(mine).length > 0;
+    document.querySelectorAll('.wordResetBtn').forEach(b => { b.disabled = !any; });
+    document.querySelectorAll('input[data-word]').forEach(inp => {
+      if (document.activeElement === inp) return;
+      const kd = KINDS.find(x => x.k === inp.dataset.word); inp.value = effectiveColor(kd);
+    });
+  }
+  function saveWordColors() { try { localStorage.setItem('ct-ed-colors', JSON.stringify(wordColors)); } catch (e) { /* ignore */ } }
+  function setWordColor(k, hex) { wordColors[look.theme] = Object.assign({}, themeColors(), { [k]: hex }); saveWordColors(); applyWordColors(); }
+  function resetWordColors() { delete wordColors[look.theme]; saveWordColors(); applyWordColors(); }
+  function wordPreview() {
+    const w = (k, t) => `<span class="${{ kw: 'cm-keyword', bi: 'cm-builtin', def: 'cm-def', var: 'cm-variable', str: 'cm-string', num: 'cm-number', cmt: 'cm-comment' }[k]}" data-kind="${k}" title="Tap to change">${t}</span>`;
+    const o = t => `<span class="cm-operator">${t}</span>`;
+    return [
+      `${w('kw', 'import')} ${w('var', 'math')}  ${w('cmt', '# a note')}`,
+      `${w('kw', 'def')} ${w('def', 'area')}(${w('var', 'r')}):`,
+      `    ${w('kw', 'return')} ${w('num', '3.14')} ${o('*')} ${w('var', 'r')} ${o('*')} ${w('var', 'r')}`,
+      `${w('var', 'name')} ${o('=')} ${w('str', '"circle"')}`,
+      `${w('kw', 'for')} ${w('var', 'i')} ${w('kw', 'in')} ${w('bi', 'range')}(${w('num', '3')}):`,
+      `    ${w('bi', 'print')}(${w('bi', 'len')}(${w('var', 'name')}), ${w('def', 'area')}(${w('var', 'i')}))`
+    ].join('\n');
   }
   function changeSize(d) { look.size = Math.max(0, Math.min(SIZES.length - 1, look.size + d)); applyLook(); }
   applyLook();
@@ -178,6 +227,11 @@
       </div>
       <div class="aaPanel" hidden>
         <div class="aaRow"><span class="aaLbl">Colours</span>${Object.entries(THEMES).map(([k, t]) => `<button class="swatch" data-theme-pick="${k}" title="${t.name}"><span class="sw sw-${k}"><i></i><i></i><i></i></span>${t.name}</button>`).join('')}</div>
+        <div class="aaRow aaWords"><span class="aaLbl">Word colours</span>
+          <pre class="aaPreview" aria-label="Preview of your colours">${wordPreview()}</pre>
+          <div class="wordGrid">${KINDS.map(kd => `<label class="wordPick"><input type="color" data-word="${kd.k}" aria-label="${kd.name} colour"><span><b>${kd.name}</b><small>${esc(kd.eg)}</small></span></label>`).join('')}</div>
+          <button class="link wordResetBtn" data-a="wordreset">Reset to theme</button>
+        </div>
         <div class="aaRow"><span class="aaLbl">Text size</span><button class="iconbtn" data-size="-1" aria-label="Smaller text">A−</button><span class="sizeName"></span><button class="iconbtn" data-size="1" aria-label="Bigger text">A+</button></div>
       </div>
       <div class="morePanel" hidden>
@@ -635,6 +689,12 @@
     aaBtn.addEventListener('click', () => { const p = $('.aaPanel'); p.hidden = !p.hidden; aaBtn.setAttribute('aria-expanded', String(!p.hidden)); aaBtn.classList.toggle('on', !p.hidden); });
     root.querySelectorAll('[data-theme-pick]').forEach(b => b.addEventListener('click', () => { look.theme = b.dataset.themePick; applyLook(); }));
     root.querySelectorAll('[data-size]').forEach(b => b.addEventListener('click', () => changeSize(+b.dataset.size)));
+    root.querySelectorAll('input[data-word]').forEach(inp => {
+      inp.addEventListener('input', () => setWordColor(inp.dataset.word, inp.value));
+      inp.addEventListener('change', () => { setWordColor(inp.dataset.word, inp.value); inp.blur(); });
+    });
+    root.querySelectorAll('.aaPreview [data-kind]').forEach(sp => sp.addEventListener('click', () => { const inp = root.querySelector(`input[data-word="${sp.dataset.kind}"]`); if (inp) inp.click(); }));
+    $('[data-a=wordreset]').addEventListener('click', resetWordColors);
     applyLook();
     const mb2 = $('[data-a=more]');
     mb2.addEventListener('click', () => { const p = $('.morePanel'); p.hidden = !p.hidden; mb2.setAttribute('aria-expanded', String(!p.hidden)); mb2.classList.toggle('on', !p.hidden); });
