@@ -1,0 +1,74 @@
+{
+ "version": 2,
+ "minAppVersion": "1.1.0",
+ "files": [
+  {
+   "path": "app.js",
+   "sha256": "48cae69d8682283d7df7475cae0e4a1a701718bfa213b7f5a204c2e35fb47942"
+  },
+  {
+   "path": "fonts.css",
+   "sha256": "4b6fd4a563c1b96baff6afacc41c41bb351ad15deaab3f3f0c6f3d9370fa4138"
+  },
+  {
+   "path": "fonts/baloo-2-latin-600-normal.woff2",
+   "sha256": "d2646602d0beed6bdf7af300b997903ae1ebf2fac68ccad2539410942814fe97"
+  },
+  {
+   "path": "fonts/baloo-2-latin-800-normal.woff2",
+   "sha256": "6a1fce70ccd40a458f964fbc788981b768391e078480f00768c342a8ead8f494"
+  },
+  {
+   "path": "fonts/jetbrains-mono-latin-500-normal.woff2",
+   "sha256": "cb182feeed4d798ff6961d3c79f7026279448fca0676438aaecb21f3fc39553a"
+  },
+  {
+   "path": "fonts/jetbrains-mono-latin-700-normal.woff2",
+   "sha256": "d0d4e818808f2a0ba39b2b09d1989366f63494e295f003c7ef436697378507e8"
+  },
+  {
+   "path": "fonts/nunito-latin-400-normal.woff2",
+   "sha256": "923963e0a56b84c4438f2359121e855e147a01a78a2591c471179cfc9bf0e784"
+  },
+  {
+   "path": "fonts/nunito-latin-600-normal.woff2",
+   "sha256": "72f4dad9076ee652f90406ad66b457b11fce8de23bcccf06ceb95b1e1c66a5dc"
+  },
+  {
+   "path": "fonts/nunito-latin-700-normal.woff2",
+   "sha256": "391d904f3fd470031d9207a2dcece3b27f63be28ec5b2a0a0ee759948705c3bf"
+  },
+  {
+   "path": "fonts/nunito-latin-800-normal.woff2",
+   "sha256": "5b6eb685c75677d9dab957b198d7f19ec9a1d34b378fbd440885c080a5ca6b53"
+  },
+  {
+   "path": "index.html",
+   "sha256": "e383e83f0d779b58280c87d493ead52007cdca23d6520213e863a71eb2451216"
+  },
+  {
+   "path": "interp.js",
+   "sha256": "4451d00f313c3be67714b3efb6fa4bb902e7c81a9e384870d398823b04789314"
+  },
+  {
+   "path": "lab.js",
+   "sha256": "12363028a45577502066631ecdb6f9d877ad1109d917e1873bde15d5b4d99710"
+  },
+  {
+   "path": "lessons.js",
+   "sha256": "8ddf501e542df25e69fc7044678d6701d4b36cd51ad260ae6168f695d71bdfac"
+  },
+  {
+   "path": "pyengine.js",
+   "sha256": "f7b71931ca1d38e340111d19d0e7ee45e370aeefd1cc56961b384fcc9b51fca9"
+  },
+  {
+   "path": "style.css",
+   "sha256": "daeb615efda7d5bf1f34ca9cf475bb97ebb8b9fc99412a80bc8c3d18f022602c"
+  },
+  {
+   "path": "town.js",
+   "sha256": "31d16e2ddab54ef7df1f2f072bf10c096dd58ba5e0d2f699ebd3f660fb797611"
+  }
+ ]
+}

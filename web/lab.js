@@ -1,0 +1,509 @@
+/* Code lab: the editor on the left, the town on the right, with
+   Watch, Guess first and Be the computer modes, and missions. */
+(function () {
+  'use strict';
+  const esc = s => Town.esc(s);
+  const IC = {
+    run: '<svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg>',
+    back: '<svg viewBox="0 0 20 20"><path d="M4 4v12M16 4l-9 6 9 6z" fill="currentColor" stroke="currentColor" stroke-width="2"/></svg>',
+    next: '<svg viewBox="0 0 20 20"><path d="M16 4v12M4 4l9 6-9 6z" fill="currentColor" stroke="currentColor" stroke-width="2"/></svg>',
+    play: '<svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg>',
+    pause: '<svg viewBox="0 0 20 20"><rect x="4" y="3" width="4" height="14" fill="currentColor"/><rect x="12" y="3" width="4" height="14" fill="currentColor"/></svg>',
+    more: '<svg viewBox="0 0 20 20"><circle cx="4" cy="10" r="2" fill="currentColor"/><circle cx="10" cy="10" r="2" fill="currentColor"/><circle cx="16" cy="10" r="2" fill="currentColor"/></svg>',
+    reset: '<svg viewBox="0 0 20 20"><path d="M4 10a6 6 0 1 0 2-4.5M4 3v4h4" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>',
+  };
+
+  // ---------- examples ----------
+  const EXAMPLES = {
+    variables: { title: 'Variables: boxes on a shelf', code: "a = 6\na = 10\nb = a + 5\nname = 'Asha'\nname = name + ' Das'\nhappy = b > 12\nprint(a, b, name, happy)" },
+    lists: { title: 'Lists: a train of carriages', code: "train = ['coal', 'milk']\ntrain.append('mail')\ntrain.append('toys')\nlast = train.pop()\ntrain[0] = 'wood'\ntrain.insert(1, 'fish')\nprint(train, len(train))" },
+    dicts: { title: 'Dictionaries: lockers with name tags', code: "lockers = {'Asha': 91, 'Ben': 78}\nlockers['Chen'] = 85\nlockers['Ben'] = 80\nprint(lockers['Asha'])\nprint(lockers.get('Dia', 0))\nfor name in lockers:\n    print(name, lockers[name])" },
+    sets: { title: 'Sets: a bag of marbles', code: "bag = {'red', 'blue'}\nbag.add('green')\nbag.add('red')\nother = {'blue', 'gold'}\nboth = bag & other\nall_colours = bag | other\nprint(len(bag), both)" },
+    loops: { title: 'Loops: the robot walks the train', code: "houses = ['Asha', 'Ben', 'Chen', 'Dia']\ncount = 0\nfor name in houses:\n    print('Parcel for', name)\n    count = count + 1\nprint(count, 'parcels delivered')\n\ni = 3\nwhile i > 0:\n    print('Countdown', i)\n    i = i - 1" },
+    ifelse: { title: 'if / else: the railway switch', code: "marks = [35, 72, 91]\nfor m in marks:\n    if m >= 90:\n        grade = 'A'\n    elif m >= 40:\n        grade = 'Pass'\n    else:\n        grade = 'Try again'\n    print(m, grade)" },
+    functions: { title: 'Functions: a machine with chutes', code: "def double(x):\n    result = x * 2\n    return result\n\ndef area(w, h):\n    return w * h\n\na = double(4)\nb = double(a)\nc = area(3, b)\nprint(a, b, c)" },
+    strings: { title: 'Strings: letter beads', code: "word = 'python'\nfirst = word[0]\nlast = word[-1]\npiece = word[1:4]\nback = word[::-1]\nloud = word.upper()\nfor ch in word:\n    print(ch)\nprint(piece, back, loud)" },
+    recursion: { title: 'Recursion: Russian dolls', code: "def fact(n):\n    if n <= 1:\n        return 1\n    smaller = fact(n - 1)\n    return n * smaller\n\nanswer = fact(4)\nprint(answer)" },
+    classes: { title: 'Classes: cookie cutter and cookies', code: "class Cookie:\n    def __init__(self, flavour, icing):\n        self.flavour = flavour\n        self.icing = icing\n\n    def describe(self):\n        return self.flavour + ' with ' + self.icing\n\na = Cookie('choco', 'pink')\nb = Cookie('vanilla', 'blue')\nb.icing = 'gold'\nprint(a.describe())\nprint(b.describe())" },
+    numpy: { title: 'NumPy (real Python)', code: "import numpy as np\nmarks = np.array([[72, 91, 45],\n                  [88, 60, 79]])\nrow_sums = marks.sum(axis=1)\ncol_sums = marks.sum(axis=0)\norder = np.argsort(marks[0])\nprint(row_sums, col_sums, order)" },
+    errors: { title: 'Meet an error creature', code: "age = 15\nmessage = 'I am ' + age\nprint(message)" },
+  };
+
+  // ---------- missions ----------
+  const MISSIONS = [
+    { id: 'swap', topic: 'variables', title: 'Swap the boxes', story: 'Box a holds 3 and box b holds 7. Make a hold 7 and b hold 3, using a third box called spare.',
+      starter: "# Starting boxes. Write your code below.\na = 3\nb = 7\n", check: (g) => g.a === 7 && g.b === 3 ? [true, 'The boxes swapped. The spare box was the helper.'] : [false, `a is ${g.a} and b is ${g.b}. Put a's value into spare first, then b into a, then spare into b.`] },
+    { id: 'parcel', topic: 'loops', title: 'Deliver a parcel to every house', story: 'Print "Parcel for" and the name for every house in the list, using a for loop.',
+      starter: "# Starting data. Write your loop below.\nhouses = ['Asha', 'Ben', 'Chen', 'Dia', 'Eli']\n", check: (g, out) => { const ok = ['Asha', 'Ben', 'Chen', 'Dia', 'Eli'].every(n => new RegExp('Parcel for ' + n).test(out)); return ok ? [true, 'All five houses got their parcel.'] : [false, 'Some houses are missing. Try: for name in houses: then print("Parcel for", name) indented underneath.']; } },
+    { id: 'top', topic: 'ifelse', title: 'Count the toppers', story: 'Count how many marks are 90 or more. Keep the answer in a box called count, starting from 0.',
+      starter: "# Starting data. Write your code below.\nmarks = [95, 67, 90, 88, 99, 42]\n", check: (g) => g.count === 3 ? [true, 'Three toppers: 95, 90 and 99.'] : [false, `count is ${g.count}. Walk the list with for, and add 1 when m >= 90.`] },
+    { id: 'train', topic: 'lists', title: 'Build the school train', story: 'Start with an empty train. Use append to add 2, 4, 6, 8 and 10, then pop the last carriage. The train called evens should end as [2, 4, 6, 8].',
+      starter: "", check: (g) => JSON.stringify(g.evens) === '[2,4,6,8]' ? [true, 'Four carriages, and the 10 was uncoupled.'] : [false, `evens is ${JSON.stringify(g.evens)}. Append the five numbers, then call evens.pop().`] },
+    { id: 'phone', topic: 'dicts', title: 'Fill the marks lockers', story: "Make a dictionary called marks with Asha: 91 and Ben: 78. Then add Chen: 85 and change Ben's marks to 80.",
+      starter: "", check: (g) => g.marks && g.marks.Asha === 91 && g.marks.Ben === 80 && g.marks.Chen === 85 ? [true, 'Three lockers with the right tags.'] : [false, "Use marks['Asha'] = 91 style lines. Ben should end on 80."] },
+    { id: 'machine', topic: 'functions', title: 'Build a squaring machine', story: 'Write a function square(n) that returns n * n. Then store square(9) in a box called big.',
+      starter: "", check: (g) => g.big === 81 ? [true, 'The machine turned 9 into 81.'] : [false, `big is ${g.big === null ? 'None' : g.big}. Replace pass with return n * n.`] },
+    { id: 'snip', topic: 'strings', title: 'Snip the beads', story: "From word = 'teacher', snip out 'each' into a box called part, and make back hold the word reversed.",
+      starter: "# Starting data. Write your code below.\nword = 'teacher'\n", check: (g) => g.part === 'each' && g.back === 'rehcaet' ? [true, "word[1:5] and word[::-1] did it."] : [false, "part needs word[1:5]. back needs a step of -1: word[::-1]."] },
+    { id: 'dolls', topic: 'recursion', title: 'Count the dolls', story: 'Write total(n) that adds 1 + 2 + ... + n by calling itself. Store total(5) in a box called t.',
+      starter: "", check: (g) => g.t === 15 ? [true, 'Five dolls opened, and the answers came back up: 15.'] : [false, 'Return n + total(n - 1) after the if.'] },
+    { id: 'cookie', topic: 'classes', title: 'Stamp two cookies', story: 'Write a class Student whose __init__ stores name and marks. Make asha with marks 91 and ben with marks 78. Then set best to the name of the one with higher marks.',
+      starter: "", check: (g) => g.best === 'Asha' || g.best === 'asha' ? [true, 'Two cookies from one cutter, each with its own icing.'] : [false, "Make asha = Student('Asha', 91), the same for ben, then compare asha.marks and ben.marks."] },
+    { id: 'fixme', topic: 'errors', title: 'Calm the creatures', story: 'This code wakes three different error creatures. Fix it so it prints: Asha scored 91.',
+      starter: "name = 'Asha'\nscores = [91]\nprint(Name + ' scored ' + scores[1])\n", check: (g, out) => /Asha scored 91/.test(out) ? [true, 'All three creatures went back to sleep.'] : [false, 'Use name in small letters, scores[0], and str() around the number.'] },
+  ];
+
+  // read a serialized value into a plain JS value for checking missions
+  function plain(v) {
+    if (!v) return undefined;
+    switch (v.t) {
+      case 'int': case 'float': case 'bool': case 'str': return v.v;
+      case 'none': return null;
+      case 'list': case 'tuple': case 'set': return v.items.map(plain);
+      case 'dict': { const o = {}; v.items.forEach(([k, x]) => { o[plain(k)] = plain(x); }); return o; }
+      case 'obj': { const o = {}; v.attrs.forEach(([k, x]) => { o[k] = plain(x); }); return o; }
+      default: return v.r;
+    }
+  }
+
+  // ---------- quiz building ----------
+  function rnd(seed) { let s = seed || 7; return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+  function shuffle(a, seed) { const r = rnd(seed); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function uniq(arr, n) { const out = []; for (const x of arr) { if (x !== undefined && x !== null && !out.includes(x)) out.push(x); if (out.length >= n) break; } return out; }
+  const fmtNum = (x, isF) => isF ? (Number.isInteger(x) ? x.toFixed(1) : String(+x.toFixed(4))) : String(x);
+
+  function distractors(v, old) {
+    const r = v.r, o = old ? old.r : undefined;
+    if (v.t === 'int' || v.t === 'float') {
+      const f = v.t === 'float', x = v.v;
+      return [o, fmtNum(x + 1, f), fmtNum(x - 1, f), fmtNum(x * 2, f), fmtNum(Math.round(x / 2), f), f ? String(Math.trunc(x)) : fmtNum(x, true), fmtNum(x + 10, f)].filter(c => c !== r);
+    }
+    if (v.t === 'str') {
+      const s = v.v;
+      const q = t => "'" + t + "'";
+      return [o, q(s.split('').reverse().join('')), q(s.toUpperCase()), q(s.slice(0, -1)), q(s + s.slice(-1)), s, q(s.slice(1))].filter(c => c !== r);
+    }
+    if (v.t === 'bool') return [v.v ? 'False' : 'True', 'None'];
+    if (v.t === 'none') return ['0', "''", 'False'];
+    if (v.t === 'list' || v.t === 'tuple') {
+      const items = v.items.map(x => x.r);
+      const wrap = a => v.t === 'list' ? '[' + a.join(', ') + ']' : '(' + a.join(', ') + (a.length === 1 ? ',' : '') + ')';
+      const c = [o];
+      if (items.length > 1) { c.push(wrap([items[items.length - 1], ...items.slice(0, -1)])); c.push(wrap(items.slice(0, -1))); c.push(wrap([...items].reverse())); }
+      c.push(wrap([...items, items[items.length - 1] || '0']));
+      return c.filter(x => x && x !== r);
+    }
+    return [o, 'None', 'Error'].filter(x => x && x !== r);
+  }
+
+  function findChange(prev, next) {
+    const fi = next.frames.length - 1;
+    const f = next.frames[fi];
+    if (!f || !prev.frames[fi] || prev.frames[fi].name !== f.name) return null;
+    const names = (next.ev && next.ev.names) || [];
+    const ordered = [...f.vars].sort((a, b) => (names.includes(b[0]) ? 1 : 0) - (names.includes(a[0]) ? 1 : 0));
+    for (const [name, v] of ordered) {
+      if (v.t === 'func' || v.t === 'class' || v.t === 'module') continue;
+      const old = (prev.frames[fi].vars.find(x => x[0] === name) || [])[1];
+      if (!old || JSON.stringify(old) !== JSON.stringify(v)) return { fi, name, v, old };
+    }
+    return null;
+  }
+
+  function makeQuestion(prev, next, lines) {
+    if (!next || !next.ev) return null;
+    const ln = next.line;
+    const code = (lines[ln - 1] || '').trim();
+    const ev = next.ev;
+    if (ev.kind === 'branch') {
+      return { kind: 'pick', ln, code, prompt: ev.loop ? 'Will the loop go round again? Is this check True or False?' : 'Is this check True or False?', choices: shuffle(['True', 'False'], ln), answer: ev.result ? 'True' : 'False' };
+    }
+    if (next.out.length > prev.out.length) {
+      const printed = next.out.slice(prev.out.length).replace(/\n$/, '');
+      if (printed.length < 70 && !printed.includes('\n')) {
+        const ch = uniq([printed, printed.replace(/ /g, ''), "'" + printed + "'", (/print\((.*)\)/.exec(code) || [])[1], printed.toUpperCase(), printed + ' ' + printed.split(' ').pop()].filter(x => x !== undefined), 4);
+        if (ch.length >= 2) return { kind: 'pick', ln, code, prompt: 'What will this line print?', choices: shuffle(ch, ln + 3), answer: printed };
+      }
+    }
+    if (['assign', 'iter', 'line', 'print', 'return', 'call'].includes(ev.kind)) {
+      const c = findChange(prev, next);
+      if (c && !['obj', 'dict', 'set', 'nd'].includes(c.v.t)) {
+        const ch = uniq([c.v.r, ...distractors(c.v, c.old)], 4);
+        if (ch.length >= 2) return { kind: Town.isPrim(c.v) ? 'drag' : 'pick', ln, code, fi: c.fi, name: c.name, prompt: c.old ? `After this line, what will ${c.name} hold?` : `A new box ${c.name} appears. What goes inside?`, choices: shuffle(ch, ln * 7 + c.name.length), answer: c.v.r };
+      }
+    }
+    return null;
+  }
+
+  // ---------- the lab ----------
+  function createLab(root, opts) {
+    opts = Object.assign({ code: '', mode: 'watch', examples: true, live: true }, opts || {});
+    const st = { steps: [], i: 0, playing: null, mode: opts.mode, dirty: true, error: null, engine: 'mini', tossed: 0, right: 0, asked: 0, pending: null, townOpts: { robot: null }, mission: opts.mission || null, forceReal: false };
+    const exOptions = Object.entries(EXAMPLES).map(([k, e]) => `<option value="${k}">${esc(e.title)}</option>`).join('');
+    root.innerHTML = `<div class="lab">
+      <div class="tools">
+        <button class="iconbtn run" data-a="run" title="Run">${IC.run}<span class="lt">Run</span></button>
+        <button class="iconbtn ghost" data-a="back" title="Step back" aria-label="Step back">${IC.back}</button>
+        <button class="iconbtn ghost" data-a="next" title="Next step" aria-label="Next step">${IC.next}</button>
+        <button class="iconbtn ghost" data-a="play" title="Play" aria-label="Play">${IC.play}</button>
+        <button class="iconbtn ghost" data-a="reset" title="Back to the start" aria-label="Back to the start">${IC.reset}</button>
+        <span class="sep"></span>
+        <span class="modeTag" hidden></span>
+        <button class="iconbtn ghost" data-a="more" title="More options" aria-label="More options" aria-expanded="false">${IC.more}</button>
+      </div>
+      <div class="morePanel" hidden>
+        <div class="seg" role="group" aria-label="Learning mode">
+          <button data-m="watch">Watch</button><button data-m="guess">Guess first</button><button data-m="be">Be the computer</button>
+        </div>
+        <label class="pill" title="The town redraws each time you pause typing"><input type="checkbox" data-a="live"> Live</label>
+        <label class="pill" title="Real CPython, needed for import and NumPy"><input type="checkbox" data-a="real"> Real Python</label>
+        ${opts.examples ? `<select aria-label="Example programs" data-a="ex"><option value="">Examples</option>${exOptions}</select>` : ''}
+      </div>
+      ${opts.goal ? `<div class="goal"><div class="goalrow"><span>${esc(opts.goal)}</span>${opts.example ? `<button class="link" data-a="showex">Show example</button>` : ''}</div>${opts.example ? `<div class="exbox" hidden><pre class="math">${esc(opts.example)}</pre><button class="link" data-a="useex">Put it in the editor</button></div>` : ''}</div>` : ''}
+      <div class="labsplit">
+        <div class="editor"><div class="gutter"></div><div class="codewrap"><div class="hl ran" hidden></div><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Python code" placeholder="Type Python here"></textarea></div></div>
+        <div class="stagecard" aria-live="polite"><div class="stage"></div></div>
+      </div>
+      <div class="timeline"><span class="pos"></span><input type="range" min="0" max="0" value="0" aria-label="Timeline"><span class="score"></span><span class="status"></span></div>
+      <div class="missionbox"></div>
+    </div>`;
+    const $ = s => root.querySelector(s);
+    const ta = $('textarea'), gutter = $('.gutter'), hl = $('.hl'), stage = $('.stage'), stagecard = $('.stagecard'), range = $('.timeline input'), pos = $('.pos'), status = $('.status'), score = $('.score');
+    ta.value = opts.code;
+    if (opts.id) ta.id = 'code-' + opts.id;
+
+    function lines() { return ta.value.split('\n'); }
+    function drawGutter(cur, err) {
+      const n = lines().length;
+      let h = '';
+      for (let i = 1; i <= n; i++) h += `<div class="${i === err ? 'err' : i === cur ? 'cur' : ''}">${i}</div>`;
+      gutter.innerHTML = h;
+      gutter.scrollTop = ta.scrollTop;
+    }
+    function placeHL(line, err) {
+      if (!line) { hl.hidden = true; return; }
+      hl.hidden = false;
+      hl.className = 'hl ' + (err ? 'err' : 'ran');
+      const lh = parseFloat(getComputedStyle(ta).lineHeight) || 24;
+      const pad = parseFloat(getComputedStyle(ta).paddingTop) || 10;
+      hl.style.top = (pad + (line - 1) * lh - ta.scrollTop) + 'px';
+      const y = (line - 1) * lh;
+      if (y < ta.scrollTop || y > ta.scrollTop + ta.clientHeight - lh * 2) ta.scrollTop = Math.max(0, y - lh * 3);
+    }
+    ta.addEventListener('scroll', () => { gutter.scrollTop = ta.scrollTop; const s = st.steps[st.i]; if (s) placeHL(s.line, s.ev && s.ev.kind === 'error'); });
+    let liveTimer = null;
+    ta.addEventListener('input', () => {
+      st.dirty = true; stop(); clearPending(); drawGutter(); hl.hidden = true; saveCode();
+      if (st.live) {
+        clearTimeout(liveTimer);
+        const real = st.forceReal || /^\s*(import|from)\s/m.test(ta.value);
+        status.textContent = '';
+        liveTimer = setTimeout(liveRun, real ? 1500 : 450);
+      } else status.textContent = 'Code changed. Press Run to see it.';
+    });
+    // Live: rerun after each pause in typing, and animate from what the town showed before
+    async function liveRun() {
+      const before = st.steps[st.i] && !st.blank ? st.steps[st.i] : null;
+      const keepTossed = st.tossed;
+      const code = ta.value;
+      if (!code.trim()) { st.steps = [startStep()]; st.error = null; st.i = 0; st.dirty = false; range.max = 0; show(false); status.textContent = ''; return; }
+      const ok = await compute(true);
+      if (code !== ta.value) return;
+      if (!ok) return;
+      st.tossed = keepTossed;
+      if (st.error && (st.error.type === 'SyntaxError' || st.error.type === 'IndentationError')) {
+        // still typing: keep the town as it was and say so gently
+        st.dirty = true;
+        const ln = st.error.line;
+        const lastLine = ta.value.trimEnd().split('\n').length;
+        status.textContent = ln >= lastLine ? `Line ${ln} isn't finished yet` : `Line ${ln} has a mistake. Press Run to see why`;
+        drawGutter(0, ln);
+        return;
+      }
+      st.i = st.steps.length - 1;
+      const cur = st.steps[st.i];
+      st.townOpts.animate = !!before; st.townOpts.tossed = st.tossed; st.townOpts.ask = null;
+      st.townOpts.error = cur.ev && cur.ev.kind === 'error' ? st.error : null;
+      const t = Town.render(stage, cur, before, st.townOpts);
+      if (t) { st.tossed += t; const b = stage.querySelector('.bin span'); if (b) b.textContent = String(st.tossed); }
+      range.value = st.i;
+      pos.textContent = st.steps.length > 1 ? `${st.i}/${st.steps.length - 1}` : '';
+      const isErr = cur.ev && cur.ev.kind === 'error';
+      drawGutter(cur.line, isErr ? cur.line : 0); placeHL(cur.line, isErr);
+      if (/Waiting|finished|mistake/.test(status.textContent)) status.textContent = '';
+      if (st.mission) checkMission();
+    }
+    function startStep() { return { line: 0, ev: { kind: 'start' }, frames: [{ name: 'Main', vars: [] }], out: '' }; }
+    function note(html) {
+      st.steps = [startStep()]; st.i = 0; range.max = 0; st.blank = true;
+      Town.render(stage, st.steps[0], null, {});
+      const b = stage.querySelector('.b-text'); if (b) b.innerHTML = html;
+    }
+    ta.addEventListener('keydown', e => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const s = ta.selectionStart;
+        ta.setRangeText('    ', s, ta.selectionEnd, 'end');
+        ta.dispatchEvent(new Event('input'));
+      } else if (e.key === 'Enter' && !e.shiftKey && !e.metaKey && !e.ctrlKey) {
+        const s = ta.selectionStart;
+        const before = ta.value.slice(0, s);
+        const cur = before.split('\n').pop();
+        let ind = (/^\s*/.exec(cur) || [''])[0];
+        if (/:\s*(#.*)?$/.test(cur)) ind += '    ';
+        e.preventDefault();
+        ta.setRangeText('\n' + ind, s, ta.selectionEnd, 'end');
+        ta.dispatchEvent(new Event('input'));
+      } else if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); runCode(); }
+    });
+    function saveCode() { if (!opts.id) return; try { localStorage.setItem('ct2-code-' + opts.id, ta.value); } catch (e) { /* storage may be off */ } }
+    try { const saved = opts.id && !opts.fresh && localStorage.getItem('ct2-code-' + opts.id); if (saved) ta.value = saved; } catch (e) { /* ignore */ }
+
+    function setMode(m) {
+      st.mode = m;
+      root.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+      const tag = root.querySelector('.modeTag');
+      if (tag) { tag.hidden = m === 'watch'; tag.textContent = m === 'guess' ? 'Guess first' : m === 'be' ? 'Be the computer' : ''; }
+      clearPending();
+      updateScore();
+    }
+    function updateScore() { score.textContent = st.mode !== 'watch' && st.asked ? `Right: ${st.right} of ${st.asked}` : ''; }
+
+    async function compute() {
+      const code = ta.value;
+      let res = null;
+      const wantReal = st.forceReal || /^\s*(import|from)\s/m.test(code);
+      let unsupported = null;
+      if (!wantReal) {
+        res = MiniPy.run(code);
+        if (res.unsupported) { unsupported = res.unsupported; res = null; }
+      }
+      if (!res) {
+        if (!window.RealPy) { note('The town can\'t draw this code yet.'); return false; }
+        try {
+          status.textContent = 'Starting real Python...';
+          res = await RealPy.run(code, t => { status.textContent = t; });
+        } catch (e) {
+          status.textContent = '';
+          note(unsupported && unsupported !== 'import'
+            ? `The town can't draw <code>${esc(unsupported)}</code> yet. Everything else, like variables, lists, dictionaries, loops, if, functions, classes and try, works. Try writing it without <code>${esc(unsupported)}</code>.`
+            : "This code uses <code>import</code>, which needs real Python. Real Python couldn't load right now, so try again in a moment. Everything without import works straight away.");
+          return false;
+        }
+      }
+      st.steps = res.steps.length ? res.steps : [{ line: 0, ev: { kind: 'start' }, frames: [{ name: 'Main', vars: [] }], out: '' }];
+      st.error = res.error;
+      st.engine = res.engine;
+      st.i = 0; st.tossed = 0; st.townOpts = { robot: null, dolls: /def\s+(\w+)[\s\S]*\1\s*\(/.test(code) && /return/.test(code) };
+      st.dirty = false; st.blank = false;
+      range.max = st.steps.length - 1;
+      status.textContent = '';
+      return true;
+    }
+
+    async function runCode() {
+      stop(); clearPending();
+      if (!(await compute())) return;
+      if (st.error && st.steps.length <= 2 && (st.error.type === 'SyntaxError' || st.error.type === 'IndentationError')) { st.i = st.steps.length - 1; show(false); return; }
+      show(false);
+      if (st.mode === 'watch') play();
+      else status.textContent = 'Press Step';
+    }
+
+    function show(animate) {
+      const s = st.steps[st.i];
+      const prev = animate && st.i > 0 ? st.steps[st.i - 1] : null;
+      st.townOpts.animate = !!prev;
+      st.townOpts.tossed = st.tossed;
+      st.townOpts.ask = null;
+      const isErr = s.ev && s.ev.kind === 'error';
+      st.townOpts.error = isErr ? st.error : null;
+      const t = Town.render(stage, s, prev, st.townOpts);
+      if (t) { st.tossed += t; const b = stage.querySelector('.bin span'); if (b) b.textContent = String(st.tossed); }
+      range.value = st.i;
+      pos.textContent = st.steps.length > 1 ? `${st.i}/${st.steps.length - 1}` : '';
+      drawGutter(s.line, isErr ? s.line : 0);
+      placeHL(s.line, isErr);
+      if (st.i === st.steps.length - 1) { stop(); if (st.mission) checkMission(); }
+    }
+
+    function stop() { if (st.playing) { clearInterval(st.playing); st.playing = null; } const b = $('[data-a=play]'); b.innerHTML = IC.play; b.title = 'Play'; }
+    function play() {
+      if (st.playing) { stop(); return; }
+      if (st.dirty) { runCode(); return; }
+      if (st.mode !== 'watch') { next(); return; }
+      if (st.i >= st.steps.length - 1) st.i = 0;
+      const b = $('[data-a=play]'); b.innerHTML = IC.pause; b.title = 'Pause';
+      st.playing = setInterval(() => { if (st.i >= st.steps.length - 1) { stop(); return; } st.i++; show(true); }, opts.speed || 1100);
+    }
+
+    async function next() {
+      if (st.pending) return;
+      if (st.dirty) { await compute(); show(false); if (st.mode === 'watch') return; }
+      if (st.i >= st.steps.length - 1) return;
+      if (st.mode !== 'watch') {
+        const q = makeQuestion(st.steps[st.i], st.steps[st.i + 1], lines());
+        if (q) { ask(q); return; }
+      }
+      st.i++; show(true);
+    }
+    function back() { stop(); clearPending(); if (st.i > 0) { st.i--; show(false); } }
+
+    function clearPending() { st.pending = null; stagecard.querySelectorAll('.quiz').forEach(q => q.remove()); }
+
+    function advanceAfter(ok) {
+      st.asked++; if (ok) st.right++;
+      updateScore();
+      setTimeout(() => { clearPending(); st.i++; show(true); }, ok ? 650 : 1500);
+    }
+
+    function ask(q) {
+      st.pending = q;
+      const s = st.steps[st.i];
+      if (q.kind === 'drag' && st.mode === 'be') return askDrag(q, s);
+      const box = document.createElement('div');
+      box.className = 'quiz';
+      box.innerHTML = `<h4>Guess first</h4><div class="qline">line ${q.ln}: ${esc(q.code)}</div><div><b>${esc(q.prompt)}</b></div><div class="opts">${q.choices.map(c => `<button>${esc(c)}</button>`).join('')}</div><div class="fb"></div>`;
+      stagecard.appendChild(box);
+      box.querySelectorAll('.opts button').forEach((b, i) => b.onclick = () => {
+        if (box.dataset.done) return;
+        box.dataset.done = 1;
+        const ok = q.choices[i] === q.answer;
+        b.classList.add(ok ? 'right' : 'wrong');
+        if (!ok) box.querySelectorAll('.opts button').forEach((bb, j) => { if (q.choices[j] === q.answer) bb.classList.add('right'); });
+        box.querySelector('.fb').textContent = ok ? 'Yes! Watch it happen.' : `Not quite. It's ${q.answer}. Watch why.`;
+        advanceAfter(ok);
+      });
+    }
+
+    function askDrag(q, s) {
+      // show the next step with the target box empty, and a tray of value chips
+      const nextStep = st.steps[st.i + 1];
+      st.townOpts.animate = false;
+      st.townOpts.ask = q.fi + ':' + q.name;
+      Town.render(stage, nextStep, null, Object.assign({}, st.townOpts, { error: null }));
+      const box = document.createElement('div');
+      box.className = 'quiz bottom';
+      box.innerHTML = `<h4>Be the computer</h4><div class="qline">line ${q.ln}: ${esc(q.code)}</div><div><b>Drag the right value into box ${esc(q.name)}</b> (or tap a value, then tap the box).</div><div class="tray2">${q.choices.map((c, i) => `<span class="dchip" data-i="${i}" tabindex="0" role="button">${esc(c)}</span>`).join('')}</div><div class="fb"></div>`;
+      stagecard.appendChild(box);
+      const target = stage.querySelector('.slot.ask');
+      let sel = null;
+      const fb = box.querySelector('.fb');
+      const tryDrop = (i) => {
+        const ok = q.choices[i] === q.answer;
+        if (ok) {
+          fb.textContent = 'Exactly right. You ran that line like a computer.';
+          st.asked++; st.right++; updateScore();
+          setTimeout(() => { clearPending(); st.i++; show(true); }, 600);
+        } else {
+          st.asked++; updateScore();
+          const c = box.querySelector(`.dchip[data-i="${i}"]`);
+          c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
+          fb.textContent = `Not ${q.choices[i]}. Read line ${q.ln} again and work it out step by step.`;
+        }
+      };
+      box.querySelectorAll('.dchip').forEach(ch => {
+        const i = +ch.dataset.i;
+        ch.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tryDrop(i); } });
+        ch.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          const start = { x: e.clientX, y: e.clientY };
+          let ghost = null;
+          const move = ev => {
+            if (!ghost && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) > 6) {
+              ghost = ch.cloneNode(true); ghost.classList.add('ghost'); document.body.appendChild(ghost);
+            }
+            if (ghost) {
+              ghost.style.left = (ev.clientX - 20) + 'px'; ghost.style.top = (ev.clientY - 20) + 'px';
+              const over = target && document.elementFromPoint(ev.clientX, ev.clientY);
+              target && target.classList.toggle('dropok', !!(over && target.contains(over)));
+            }
+          };
+          const up = ev => {
+            window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up);
+            if (ghost) {
+              ghost.remove();
+              const over = document.elementFromPoint(ev.clientX, ev.clientY);
+              target && target.classList.remove('dropok');
+              if (target && over && target.contains(over)) tryDrop(i);
+            } else {
+              box.querySelectorAll('.dchip').forEach(c => c.classList.remove('sel'));
+              ch.classList.add('sel'); sel = i;
+              fb.textContent = 'Now tap the empty box.';
+            }
+          };
+          window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+        });
+      });
+      if (target) target.addEventListener('click', () => { if (sel !== null) tryDrop(sel); });
+    }
+
+    // missions
+    function showMission() {
+      const mb = $('.missionbox');
+      if (!st.mission) { mb.innerHTML = ''; return; }
+      const m = st.mission;
+      mb.innerHTML = `<div class="mission"><h3>${esc(m.title)}</h3><div>${esc(m.story)}</div><div class="row"><button class="btn go" data-a="check">Check</button><button class="link" data-a="restart">Start again</button><span class="res"></span></div></div>`;
+      mb.querySelector('[data-a=check]').onclick = async () => { if (await compute()) { st.i = st.steps.length - 1; show(false); checkMission(); } };
+      mb.querySelector('[data-a=restart]').onclick = () => { ta.value = m.starter; st.dirty = true; drawGutter(); saveCode(); mb.querySelector('.res').textContent = ''; };
+    }
+    function checkMission() {
+      const m = st.mission;
+      const res = root.querySelector('.mission .res');
+      if (!m || !res) return;
+      const last = st.steps[st.steps.length - 1];
+      const g = {};
+      if (last.frames[0]) last.frames[0].vars.forEach(([k, v]) => { g[k] = plain(v); });
+      if (st.error && m.id !== 'fixme') { res.className = 'res no'; res.textContent = 'An error creature stopped the program first. Calm it down, then check again.'; return; }
+      let r;
+      try { r = m.check(g, last.out || ''); } catch (e) { r = [false, 'Not yet. Keep going.']; }
+      res.className = 'res ' + (r[0] ? 'ok' : 'no');
+      res.textContent = (r[0] ? 'Mission complete! ' : 'Not yet. ') + r[1];
+      if (r[0]) { try { const done = JSON.parse(localStorage.getItem('ct-missions') || '{}'); done[m.id] = 1; localStorage.setItem('ct-missions', JSON.stringify(done)); } catch (e) { /* ignore */ } }
+    }
+
+    root.addEventListener('click', e => {
+      const b = e.target.closest('[data-a],[data-m]');
+      if (!b || !root.contains(b)) return;
+      if (b.dataset.m) { setMode(b.dataset.m); if (!st.dirty) { st.i = 0; st.right = st.asked = 0; st.tossed = 0; updateScore(); show(false); } return; }
+      switch (b.dataset.a) {
+        case 'run': runCode(); break;
+        case 'next': stop(); next(); break;
+        case 'back': back(); break;
+        case 'play': play(); break;
+        case 'reset': stop(); clearPending(); if (!st.dirty) { st.i = 0; st.tossed = 0; show(false); } break;
+      }
+    });
+    const exSel = $('[data-a=ex]');
+    if (exSel) exSel.addEventListener('change', () => { const e = EXAMPLES[exSel.value]; if (e) { ta.value = e.code; st.mission = null; showMission(); st.dirty = true; saveCode(); runCode(); } exSel.value = ''; });
+    $('[data-a=live]').addEventListener('change', e => { st.live = e.target.checked; if (st.live && st.dirty) liveRun(); });
+    $('[data-a=real]').addEventListener('change', e => { st.forceReal = e.target.checked; st.dirty = true; });
+    range.addEventListener('input', () => { stop(); clearPending(); st.i = +range.value; show(false); });
+
+    setMode(st.mode);
+    drawGutter();
+    showMission();
+    // first draw
+    st.live = opts.live;
+    const liveBox = $('[data-a=live]'); if (liveBox) liveBox.checked = st.live;
+    if (!ta.value.trim()) { st.steps = [startStep()]; st.dirty = false; show(false); const b = stage.querySelector('.b-text'); if (b) b.innerHTML = 'Type code on the left'; }
+    else if (/^\s*(import|from)\s/m.test(ta.value)) {
+      st.steps = [startStep()];
+      show(false);
+      status.textContent = 'Press Run to load real Python';
+    } else compute().then(ok => { if (ok) show(false); });
+    const mb2 = $('[data-a=more]');
+    mb2.addEventListener('click', () => { const p = $('.morePanel'); p.hidden = !p.hidden; mb2.setAttribute('aria-expanded', String(!p.hidden)); mb2.classList.toggle('on', !p.hidden); });
+    const sb = $('[data-a=showex]');
+    if (sb) sb.addEventListener('click', () => { const bx = $('.exbox'); bx.hidden = !bx.hidden; sb.textContent = bx.hidden ? 'Show example' : 'Hide example'; });
+    const ub = $('[data-a=useex]');
+    if (ub) ub.addEventListener('click', () => { ta.value = opts.example; st.dirty = true; drawGutter(); saveCode(); runCode(); });
+
+    return {
+      load(code, mission) { ta.value = code; st.mission = mission || null; showMission(); st.dirty = true; drawGutter(); saveCode(); if (code.trim()) runCode(); else { st.steps = [startStep()]; st.i = 0; show(false); } },
+      setMode,
+    };
+  }
+
+  window.Lab = { createLab, EXAMPLES, MISSIONS, makeQuestion };
+})();

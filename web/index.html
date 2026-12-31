@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Code Town</title>
+<meta name="claude:search" content="Code Town is an interactive visual learning app for Python, NumPy and AI. You type your own Python in a blank live editor on the left while an animated town on the right acts out each line: variables as boxes, lists as trains, dictionaries as lockers, loops as a walking robot and functions as machines. It also has guess-first and be-the-computer modes, missions, friendly error creatures, and interactive pictures for matrix multiplication, gradient descent, attention, tokens and backpropagation. Similar to Python Tutor, made playful.">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <button class="menuBtn" id="menuBtn" aria-label="Open the menu">Menu</button>
+  <h1>Code Town</h1>
+  <span class="where" id="where"></span>
+  <nav class="pager" aria-label="Pages"><a class="iconbtn ghost" id="prevPage" href="#" aria-label="Previous page"><svg viewBox="0 0 20 20" width="20" height="20"><path d="M13 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></a><a class="iconbtn ghost" id="nextPage" href="#" aria-label="Next page"><svg viewBox="0 0 20 20" width="20" height="20"><path d="M7 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></a></nav>
+</header>
+<div class="shell">
+  <nav class="menu" id="menu" aria-label="Topics"></nav>
+  <main id="main"><p>Loading the town...</p></main>
+</div>
+<script src="interp.js"></script>
+<script src="pyengine.js"></script>
+<script src="town.js"></script>
+<script src="lab.js"></script>
+<script src="lessons.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
