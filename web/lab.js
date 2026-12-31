@@ -135,6 +135,25 @@
     return null;
   }
 
+  // ---------- editor look: colour themes and text sizes, shared by every editor and remembered ----------
+  const THEMES = { town: { name: 'Town' }, vsdark: { name: 'VS Code dark' }, soft: { name: 'Soft light' }, contrast: { name: 'High contrast' } };
+  const SIZES = [{ px: 13, name: 'Small' }, { px: 15, name: 'Medium' }, { px: 17, name: 'Normal' }, { px: 20, name: 'Large' }, { px: 24, name: 'Extra large' }];
+  const look = { theme: 'town', size: 2 };
+  try { const t = localStorage.getItem('ct-ed-theme'); if (THEMES[t]) look.theme = t; const z = +localStorage.getItem('ct-ed-size'); if (localStorage.getItem('ct-ed-size') !== null && SIZES[z]) look.size = z; } catch (e) { /* ignore */ }
+  const editors = new Set();
+  function applyLook() {
+    const r = document.documentElement;
+    r.dataset.edtheme = look.theme;
+    r.style.setProperty('--ed-size', SIZES[look.size].px + 'px');
+    r.style.setProperty('--ed-lh', Math.round(SIZES[look.size].px * 1.5) + 'px');
+    document.querySelectorAll('.sizeName').forEach(e => { e.textContent = SIZES[look.size].name; });
+    document.querySelectorAll('[data-theme-pick]').forEach(b => b.classList.toggle('on', b.dataset.themePick === look.theme));
+    editors.forEach(c => { if (document.body.contains(c.getWrapperElement())) c.refresh(); else editors.delete(c); });
+    try { localStorage.setItem('ct-ed-theme', look.theme); localStorage.setItem('ct-ed-size', String(look.size)); } catch (e) { /* ignore */ }
+  }
+  function changeSize(d) { look.size = Math.max(0, Math.min(SIZES.length - 1, look.size + d)); applyLook(); }
+  applyLook();
+
   // ---------- pacing ----------
   // ms: time per step when playing; t: how much slower the town's animations run
   const SPEEDS = { slow: { ms: 4000, t: 2.4 }, normal: { ms: 2600, t: 1.6 }, fast: { ms: 1100, t: 0.8 } };
@@ -154,7 +173,12 @@
         <select class="speed" data-a="speed" aria-label="Speed" title="How fast Play moves"><option value="slow">Slow</option><option value="normal">Normal</option><option value="fast">Fast</option></select>
         <span class="sep"></span>
         <span class="modeTag" hidden></span>
+        <button class="iconbtn ghost aa" data-a="aa" title="Editor colours and text size" aria-label="Editor colours and text size" aria-expanded="false">Aa</button>
         <button class="iconbtn ghost" data-a="more" title="More options" aria-label="More options" aria-expanded="false">${IC.more}</button>
+      </div>
+      <div class="aaPanel" hidden>
+        <div class="aaRow"><span class="aaLbl">Colours</span>${Object.entries(THEMES).map(([k, t]) => `<button class="swatch" data-theme-pick="${k}" title="${t.name}"><span class="sw sw-${k}"><i></i><i></i><i></i></span>${t.name}</button>`).join('')}</div>
+        <div class="aaRow"><span class="aaLbl">Text size</span><button class="iconbtn" data-size="-1" aria-label="Smaller text">A−</button><span class="sizeName"></span><button class="iconbtn" data-size="1" aria-label="Bigger text">A+</button></div>
       </div>
       <div class="morePanel" hidden>
         <div class="seg" role="group" aria-label="Learning mode">
@@ -189,8 +213,10 @@
           c.replaceRange('', { line: cur.line, ch: cur.ch - n }, cur, '+delete');
         },
         'Cmd-Enter': () => runCode(), 'Ctrl-Enter': () => runCode(),
+        'Alt-=': () => changeSize(1), 'Alt--': () => changeSize(-1),
       },
     });
+    editors.add(cm);
     const ph = $('.cm-ph');
     const syncPh = () => { ph.hidden = cm.getValue().length > 0; };
     // A small stand-in so the rest of the lab can treat the editor like a text box
@@ -605,6 +631,11 @@
       show(false);
       status.textContent = 'Press Run to load real Python';
     } else compute().then(ok => { if (ok) show(false); });
+    const aaBtn = $('[data-a=aa]');
+    aaBtn.addEventListener('click', () => { const p = $('.aaPanel'); p.hidden = !p.hidden; aaBtn.setAttribute('aria-expanded', String(!p.hidden)); aaBtn.classList.toggle('on', !p.hidden); });
+    root.querySelectorAll('[data-theme-pick]').forEach(b => b.addEventListener('click', () => { look.theme = b.dataset.themePick; applyLook(); }));
+    root.querySelectorAll('[data-size]').forEach(b => b.addEventListener('click', () => changeSize(+b.dataset.size)));
+    applyLook();
     const mb2 = $('[data-a=more]');
     mb2.addEventListener('click', () => { const p = $('.morePanel'); p.hidden = !p.hidden; mb2.setAttribute('aria-expanded', String(!p.hidden)); mb2.classList.toggle('on', !p.hidden); });
     const sb = $('[data-a=showex]');
