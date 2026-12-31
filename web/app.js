@@ -2,8 +2,9 @@
 (function () {
   'use strict';
   const esc = s => Town.esc(s);
-  const G = { start: 'Start here', py: 'Python town', np: 'NumPy', path: 'Your AI path', ai: 'More AI ideas' };
+  const G = { start: 'Start here', py: 'Python town', np: 'NumPy course', path: 'Your AI path', ai: 'More AI ideas' };
   const COL = { start: '#ff5d5d', py: '#0f9488', np: '#c7a05a', path: '#b48cf0', ai: '#2f6fe0' };
+  const NPC = Courses.COURSES.numpy;
 
   const PY = {
     variables: ['Variables', 'Boxes on a shelf', 'A variable is a labelled box. It holds one value at a time. Give it a new value and the old one gets tossed in the bin.', ['Watch the 6 fly into the bin when a becomes 10.', 'The small word under each box is its type: int, float, str or bool.', 'name = name + \' Das\' makes a new string and puts it in the same box.']],
@@ -44,9 +45,11 @@
     { id: 'missions', g: 'start', t: 'Missions', s: 'Small jobs you win by writing code' },
     { id: 'errors', g: 'start', t: 'Error creatures', s: 'Every error explained by a character' },
     ...PY_ORDER.map(id => ({ id, g: 'py', t: PY[id][0], s: PY[id][1] })),
-    { id: 'numpy', g: 'np', t: 'NumPy arrays', s: 'An egg tray with two axes' },
+    { id: 'npc', g: 'np', t: 'NumPy course', s: 'The official NumPy guide, part by part, with questions to code' },
+    ...NPC.units.map((u, i) => ({ id: 'npc-' + u.id, g: 'np', t: `${i + 1}. ${u.title}`, s: `NumPy docs · part ${i + 1} of ${NPC.units.length}`, unit: u })),
+    { id: 'numpy', g: 'np', t: 'Egg tray playground', s: 'An egg tray with two axes' },
     { id: 'path', g: 'path', t: 'The path', s: 'The AI pages in the order of your daily lessons' },
-    ...CodeLessons.PATH.filter(x => x.id !== 'numpy').map(x => ({ id: x.id, g: 'path', t: AI_T[x.id], s: x.stage })),
+    ...CodeLessons.PATH.filter(x => x.id !== 'npc').map(x => ({ id: x.id, g: 'path', t: AI_T[x.id], s: x.stage })),
     { id: 'overfit', g: 'ai', t: 'Overfitting', s: 'The student who memorised last year\'s paper' },
     { id: 'tokens', g: 'ai', t: 'Tokens', s: 'A sentence chopped into numbered tiles' },
     { id: 'attention', g: 'ai', t: 'Attention', s: 'Spotlights between words' },
@@ -101,6 +104,10 @@
       const lab = Lab.createLab(main.querySelector('#lab'), { code: '', examples: false, mode: 'watch', goal: 'Pick a mission above' });
       main.querySelectorAll('[data-ms]').forEach(b => b.onclick = () => { const m = Lab.MISSIONS.find(x => x.id === b.dataset.ms); main.querySelectorAll('[data-ms]').forEach(x => x.classList.toggle('on', x === b)); lab.load(m.starter, m); });
       Lessons.argsortMission(main.querySelector('#am'));
+    },
+    npc(p) {
+      main.innerHTML = head(p, esc(NPC.intro));
+      Courses.overview(main, NPC, u => 'npc-' + u.id);
     },
     path(p) {
       const d = CodeLessons.doneSet();
@@ -185,6 +192,10 @@
     nav.classList.remove('open');
     where.textContent = p.id === 'home' ? '' : p.t;
     if (pages[p.id]) pages[p.id](p);
+    else if (p.unit) {
+      main.innerHTML = head(p, 'Read the explanation, then answer the questions by writing code. The data is already set up for you. Press Check my code when you are ready. A hint appears after a wrong try.');
+      Courses.unitPage(main, NPC, p.unit, (el, prelude, top) => Lab.createLab(el, { id: p.id, code: '', examples: false, real: true, prelude, top }));
+    }
     else if (PY[p.id]) pyPage(p);
     else if (CodeLessons.LESSONS[p.id]) aiPage(p);
     else visPage(p);

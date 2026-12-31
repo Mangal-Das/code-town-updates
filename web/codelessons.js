@@ -379,7 +379,7 @@
 
   // The order of the daily lessons in the learn-to-build-ai channel. Add new steps here as lessons come.
   const PATH = [
-    { id: 'numpy', stage: 'Lesson 2 · Dec 30', note: 'An egg tray with two axes, in real Python' },
+    { id: 'npc', stage: 'Lessons 2 and 3 · Dec 30 and 31', note: 'The official NumPy guide, part by part, with questions to code' },
     { id: 'loss', stage: 'Lesson 3 · Dec 31', note: 'Mean squared error, from the end of the NumPy guide' },
     { id: 'slope', stage: 'Lesson 4 · Jan 1', note: 'Maths in plain Python starts: derivatives' },
     { id: 'chain', stage: 'Maths week', note: 'The chain rule, by hand and in code' },

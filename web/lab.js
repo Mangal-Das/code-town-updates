@@ -219,9 +219,9 @@
   // ---------- the lab ----------
   function createLab(root, opts) {
     opts = Object.assign({ code: '', mode: 'watch', examples: true, live: true }, opts || {});
-    const st = { steps: [], i: 0, playing: null, mode: opts.mode, dirty: true, error: null, engine: 'mini', tossed: 0, right: 0, asked: 0, pending: null, townOpts: { robot: null }, mission: opts.mission || null, forceReal: false };
+    const st = { steps: [], i: 0, playing: null, mode: opts.mode, dirty: true, error: null, engine: 'mini', tossed: 0, right: 0, asked: 0, pending: null, townOpts: { robot: null }, mission: opts.mission || null, forceReal: false, prelude: opts.prelude || '' };
     const exOptions = Object.entries(EXAMPLES).map(([k, e]) => `<option value="${k}">${esc(e.title)}</option>`).join('');
-    root.innerHTML = `<div class="lab">
+    root.innerHTML = `<div class="lab">${opts.top ? '<div class="labtop"></div>' : ''}
       <div class="tools">
         <button class="iconbtn run" data-a="run" title="Run">${IC.run}<span class="lt">Run</span></button>
         <button class="iconbtn ghost" data-a="back" title="Step back" aria-label="Step back">${IC.back}</button>
@@ -299,12 +299,14 @@
     // Keep the editor and the town on screen together: the lab is sized to the window, the editor
     // scrolls inside its own pane, and the town stays beside it (its own scroll keeps the busy box in view).
     const split = $('.labsplit');
+    // Something shown above the tools, like a course question, stays in view with the editor.
+    if (opts.top) $('.labtop').appendChild(opts.top);
     function topBarH() { const t = document.querySelector('.top'); return t ? t.getBoundingClientRect().height : 0; }
     function fitLab() {
       if (!document.body.contains(root)) return;
       const vv = window.visualViewport, vh = vv ? vv.height : innerHeight;
-      const goal = $('.goal'), kb = vv && vv.height < innerHeight - 120;
-      const extra = $('.tools').offsetHeight + $('.timeline').offsetHeight + (goal ? goal.offsetHeight + 10 : 0) + 34;
+      const goal = $('.goal'), top = $('.labtop'), kb = vv && vv.height < innerHeight - 120;
+      const extra = $('.tools').offsetHeight + $('.timeline').offsetHeight + (goal ? goal.offsetHeight + 10 : 0) + (top ? top.offsetHeight + 10 : 0) + 34;
       const h = Math.max(kb ? 220 : 320, Math.round(vh - (kb ? 0 : topBarH()) - extra));
       if (split.style.height !== h + 'px') { split.style.height = h + 'px'; cm.refresh(); }
     }
@@ -312,7 +314,7 @@
       if (!document.body.contains(root)) return;
       const vv = window.visualViewport, kb = vv && vv.height < innerHeight - 120;
       const r = split.getBoundingClientRect(), vTop = (vv ? vv.offsetTop : 0) + (kb ? 0 : topBarH()), vBot = (vv ? vv.offsetTop + vv.height : innerHeight);
-      const anchor = ($('.goal') || $('.tools')).getBoundingClientRect().top;
+      const anchor = ($('.labtop') || $('.goal') || $('.tools')).getBoundingClientRect().top;
       if (anchor >= vTop - 2 && r.bottom <= vBot + 2) return;
       window.scrollBy({ top: anchor - vTop - 6, behavior: smooth ? 'smooth' : 'auto' });
     }
@@ -362,6 +364,7 @@
     }
     fitLab();
     window.addEventListener('resize', fitLab);
+    if (opts.top && window.ResizeObserver) new ResizeObserver(() => fitLab()).observe($('.labtop'));
     if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { fitLab(); if (cm.hasFocus()) setTimeout(() => alignLab(false), 60); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitLab);
     cm.on('focus', () => { fitLab(); setTimeout(() => alignLab(true), 30); });
@@ -464,7 +467,7 @@
       if (st.live) reactTyping();
       if (st.live) {
         clearTimeout(liveTimer);
-        const real = st.forceReal || /^\s*(import|from)\s/m.test(ta.value);
+        const real = st.forceReal || opts.real || /^\s*(import|from)\s/m.test(ta.value);
         status.textContent = '';
         liveTimer = setTimeout(liveRun, real ? 1500 : 450);
       } else status.textContent = 'Code changed. Press Run to see it.';
@@ -542,7 +545,7 @@
     async function compute(_live, override) {
       const code = override !== undefined ? override : ta.value;
       let res = null;
-      const wantReal = st.forceReal || /^\s*(import|from)\s/m.test(code);
+      const wantReal = st.forceReal || opts.real || /^\s*(import|from)\s/m.test(code);
       let unsupported = null;
       if (!wantReal) {
         res = MiniPy.run(code, opts.maxSteps ? { maxSteps: opts.maxSteps } : undefined);
@@ -552,7 +555,7 @@
         if (!window.RealPy) { note('The town can\'t draw this code yet.'); return false; }
         try {
           status.textContent = 'Starting real Python...';
-          res = await RealPy.run(code, t => { status.textContent = t; });
+          res = await RealPy.run(code, t => { status.textContent = t; }, { prelude: st.prelude || '', check: st.pendingCheck || '' });
         } catch (e) {
           status.textContent = '';
           note(unsupported && unsupported !== 'import'
@@ -561,6 +564,7 @@
           return false;
         }
       }
+      st.lastCheck = res.check || null;
       st.steps = res.steps.length ? res.steps : [{ line: 0, ev: { kind: 'start' }, frames: [{ name: 'Main', vars: [] }], out: '' }];
       st.error = res.error;
       st.engine = res.engine;
@@ -792,6 +796,18 @@
 
     api = {
       view: () => st.view, setView,
+      code: () => ta.value,
+      // A course question: its given data runs before your code, and check() runs the automatic check.
+      setPrelude(p) { st.prelude = p || ''; st.dirty = true; if (ta.value.trim()) liveRun(); else { st.steps = [startStep()]; st.i = 0; show(false); } },
+      async check(checkCode) {
+        stop(); clearPending();
+        st.pendingCheck = checkCode;
+        let ok;
+        try { ok = await compute(); } finally { st.pendingCheck = ''; }
+        if (!ok) return { failed: true };
+        st.i = st.steps.length - 1; show(false);
+        return { error: st.error, result: st.lastCheck };
+      },
       load(code, mission) { ta.value = code; st.mission = mission || null; showMission(); st.dirty = true; drawGutter(); saveCode(); if (code.trim()) runCode(); else { st.steps = [startStep()]; st.i = 0; show(false); } },
       setMode,
     };

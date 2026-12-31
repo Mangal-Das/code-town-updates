@@ -504,3 +504,24 @@ ul.tight{margin:6px 0;padding-left:20px}ul.tight li{margin:2px 0}
 .pathlist b{grid-area:b;font-size:17px}
 .pn{grid-area:p;font-size:13px;color:var(--soft)}
 .pk{grid-area:k;font-size:22px;color:var(--good);font-weight:800}
+
+/* courses: one docs section per page, with questions */
+.cexplain{display:grid;gap:8px;padding:14px 16px;border-radius:16px;background:var(--panel);margin-bottom:12px}
+.cexplain p{margin:0;font-size:16px;line-height:1.55}
+.cexplain code,.cqtask code{font-family:var(--mono);font-size:.9em;background:var(--bg);padding:1px 5px;border-radius:6px}
+.cpic .psvg{max-width:440px;margin:4px 0}
+.clink{justify-self:start;font-weight:800;color:var(--blue)}
+.cq{display:grid;gap:6px;padding:10px 14px;border-radius:16px;border:2px solid var(--line)}
+.cqtask{font-size:16px}
+.cqbtns .btn{min-height:38px;padding:0 12px}
+a.btn{text-decoration:none}
+.cqhead{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}.cqn{font-size:14px;color:#8a63d2;text-transform:uppercase;letter-spacing:.03em}.cqp{font-size:13px;font-weight:700;color:var(--soft)}
+.cqtask{font-size:17px;font-weight:700;line-height:1.5}
+.cqlbl{font-size:12px;font-weight:800;color:var(--soft);margin-bottom:2px}
+.cqgiven pre{margin:0}
+.cqbtns{display:flex;flex-wrap:wrap;gap:8px}
+.cqhint{font-size:15px;padding:8px 12px;border-radius:12px;background:var(--hi);margin-top:6px}
+.cqplot{max-width:420px;width:100%;border-radius:10px;margin-top:8px;background:#fff}
+.cprog{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:14px}
+.cbar{flex:1 1 200px;height:12px;border-radius:999px;background:var(--panel2);overflow:hidden}.cbar i{display:block;height:100%;background:var(--good)}
+.cprog span{font-weight:800;color:var(--soft);font-size:14px}.cdone{color:var(--good)}

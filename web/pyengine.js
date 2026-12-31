@@ -47,7 +47,38 @@ def _nd(lst, d):
         return [_nd(x, d) for x in lst[:12]]
     return _ser(lst, 9)
 
-def _run(code):
+def _compare(got, want):
+    import numpy as np
+    if isinstance(want, str) or isinstance(got, str):
+        return str(got).strip() == str(want).strip()
+    if isinstance(want, (list, tuple)) and want and all(isinstance(w, np.ndarray) for w in want):
+        if not isinstance(got, (list, tuple)) or len(got) != len(want):
+            return False
+        return all(_compare(a, b) for a, b in zip(got, want))
+    if isinstance(want, np.dtype) or isinstance(got, np.dtype):
+        try:
+            return np.dtype(got) == np.dtype(want)
+        except Exception:
+            return False
+    try:
+        g = np.asarray(got)
+        w = np.asarray(want)
+    except Exception:
+        return got == want
+    if g.shape != w.shape:
+        return False
+    if w.dtype.kind in 'biuf' and g.dtype.kind in 'biuf':
+        return bool(np.allclose(g, w, rtol=1e-6, atol=1e-9))
+    return bool(np.array_equal(g, w))
+
+def _shape_of(v):
+    try:
+        import numpy as np
+        return tuple(np.asarray(v).shape)
+    except Exception:
+        return None
+
+def _run(code, prelude='', check=''):
     steps = []
     out = io.StringIO()
     frames_seen = {}
@@ -59,7 +90,7 @@ def _run(code):
         for f in stack:
             vs = []
             for k, v in list(f.f_locals.items()):
-                if k.startswith('__') or k in ('_run', '_ser', '_nd'):
+                if k.startswith('_'):
                     continue
                 if type(v).__name__ == 'module' and f.f_code.co_name == '<module>':
                     continue
@@ -112,7 +143,15 @@ def _run(code):
     except SyntaxError as e:
         return json.dumps({'steps': [{'line': e.lineno or 1, 'ev': {'kind': 'error'}, 'frames': [], 'out': ''}], 'error': {'type': type(e).__name__, 'msg': e.msg, 'line': e.lineno or 1}, 'out': ''})
     sys.stdout = out
-    steps.append({'line': 0, 'ev': {'kind': 'start'}, 'frames': [{'name': 'Main', 'vars': []}], 'out': ''})
+    if prelude:
+        # The question's given data: run before the traced code, so it shows as boxes but takes no steps.
+        try:
+            exec(compile(prelude, '<given>', 'exec'), g)
+        except BaseException as e:
+            sys.stdout = old
+            return json.dumps({'steps': [{'line': 0, 'ev': {'kind': 'error'}, 'frames': [], 'out': ''}], 'error': {'type': type(e).__name__, 'msg': 'The given data could not be set up: ' + str(e), 'line': 0}, 'out': ''})
+    first = [{'name': 'Main', 'vars': [[k, _ser(v)] for k, v in g.items() if not k.startswith('_') and type(v).__name__ != 'module']}]
+    steps.append({'line': 0, 'ev': {'kind': 'start'}, 'frames': first, 'out': ''})
     sys.settrace(tracer)
     try:
         exec(c, g)
@@ -134,7 +173,16 @@ def _run(code):
     finally:
         sys.settrace(None)
         sys.stdout = old
-    return json.dumps({'steps': steps, 'error': err, 'out': out.getvalue()})
+    result = None
+    if check and err is None:
+        # The automatic check: compares your variables with the answer worked out from a fresh copy of the data.
+        ns = {'g': g, 'prelude': prelude, 'out': out.getvalue(), '_compare': _compare, '_shape_of': _shape_of}
+        try:
+            exec(check, ns)
+            result = ns.get('result')
+        except BaseException as e:
+            result = [False, 'Your variable could not be checked: ' + type(e).__name__ + ': ' + str(e)]
+    return json.dumps({'steps': steps, 'error': err, 'out': out.getvalue(), 'check': result})
 `;
 
   async function load(onStatus) {
@@ -158,15 +206,17 @@ def _run(code):
     return loading;
   }
 
-  async function run(code, onStatus) {
+  async function run(code, onStatus, extra) {
     const py = await load(onStatus);
-    if (/^\s*(import|from)\s/m.test(code)) {
+    const prelude = (extra && extra.prelude) || '', check = (extra && extra.check) || '';
+    const all = prelude + '\n' + code + '\n' + check;
+    if (/^\s*(import|from)\s/m.test(all)) {
       onStatus && onStatus('Fetching libraries like NumPy...');
-      await py.loadPackagesFromImports(code);
+      await py.loadPackagesFromImports(all);
     }
     onStatus && onStatus('');
     const fn = py.globals.get('_run');
-    const res = JSON.parse(fn(code));
+    const res = JSON.parse(fn(code, prelude, check));
     fn.destroy && fn.destroy();
     res.engine = 'real';
     return res;

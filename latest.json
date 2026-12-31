@@ -1,14 +1,18 @@
 {
- "version": 8,
+ "version": 9,
  "minAppVersion": "1.1.0",
  "files": [
   {
    "path": "app.js",
-   "sha256": "aa75d70c814541bfe663a65edb09fb94739fdbb7d8f99e0a09e318cfc2e7b51f"
+   "sha256": "e4d3f6b47e00711155e6401fe5fda22676a25c5be739cb517b4f541e32ebab96"
   },
   {
    "path": "codelessons.js",
-   "sha256": "9c87b16e84eaa3cdeea5346fd293e574880dd1bcdcd8164b487cf143eac24802"
+   "sha256": "903e10570f27786f66aab7f14484b3723b7d4e11423a74e65bf9ce6a5abac558"
+  },
+  {
+   "path": "courses.js",
+   "sha256": "f3511dcfdc5f4d0581dbde14c45b1b9c168392c6503f16c99fb9dcd357171a72"
   },
   {
    "path": "fonts.css",
@@ -48,7 +52,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "4a6317c0bbae2a28c867feafb45f8cac2fa7ebce784215a87ecc7b6a129b225a"
+   "sha256": "6a5bbda0474f552662f06aa11fb08e747f4fa032f737128017806bdfb86a419a"
   },
   {
    "path": "interp.js",
@@ -56,7 +60,7 @@
   },
   {
    "path": "lab.js",
-   "sha256": "98e0e54ce2d045e550cf5696847976705b26b5cf64a626d87cf20dafea240d7e"
+   "sha256": "cfc6637237bbba9eeea6f2b81ed10236c76bb3ddb5ae23d73fbeb5199cb220bd"
   },
   {
    "path": "lessons.js",
@@ -64,11 +68,11 @@
   },
   {
    "path": "pyengine.js",
-   "sha256": "f7b71931ca1d38e340111d19d0e7ee45e370aeefd1cc56961b384fcc9b51fca9"
+   "sha256": "7c655387f0eafe8aaa999c41862aa4993d9dcb1d95667711bdeb10b8aca02b40"
   },
   {
    "path": "style.css",
-   "sha256": "fd7c90639d64dff9dc71cb58c1d002ede999223643eb744439e2618fc66c3da0"
+   "sha256": "368a4b37450f2dae7fa8ecfe3bf1d5af1a8732ea331704255937ef0c9b6338b2"
   },
   {
    "path": "town.js",
