@@ -553,3 +553,39 @@ a.btn{text-decoration:none}
 .tedit{width:100%;font-family:var(--mono);font-size:15px;line-height:1.5;padding:8px 12px;border-radius:10px;border:2px solid var(--blue);background:var(--ed-bg);color:var(--ed-fg);resize:vertical;tab-size:4}
 .cprac{margin:6px 0 10px;font-size:19px}
 .titem[open] summary span{display:none}
+
+/* stories: maths you watch */
+.story{display:grid;gap:10px}
+.sthead{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}.sthead b{font:800 19px/1.3 "Baloo 2",Nunito,sans-serif}.sstep{font-size:13px;font-weight:800;color:#8a63d2}
+.sstage{border-radius:18px;background:var(--panel);padding:6px}
+.sstage svg{width:100%;max-height:min(52vh,480px);display:block;margin:0 auto}
+.ssay{font-size:18px;line-height:1.55;min-height:3.2em;padding:4px 4px 0;max-width:62em}
+.sctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sctl .btn{min-height:42px}.sctl .btn:disabled{opacity:.4}
+.sdots{display:flex;gap:6px;margin-left:auto}.sdotb{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);background:var(--bg);padding:0}.sdotb.on{background:#8a63d2;border-color:#8a63d2}
+.sturn{display:grid;gap:10px}.sturn[hidden]{display:none}
+.ssliders{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;padding:10px 12px;border-radius:14px;background:var(--panel)}
+.sslider{display:grid;gap:2px;min-width:180px;flex:1 1 180px}.sslider span{font-size:13px;font-weight:700;color:var(--soft)}.sslider b{color:var(--ink);font-family:var(--mono)}.sslider input{accent-color:#8a63d2;height:30px}
+.sformula{padding:12px 16px;border-radius:14px;border:2px dashed #b48cf0}
+.sfm{font-size:19px;line-height:2.1}.sfm small{font-size:14px;line-height:1.5;color:var(--soft)}.sfm code{font-family:var(--mono);font-size:.85em}
+.sfr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 3px}.sfr>span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.sstage .sgrid{stroke:var(--line);stroke-width:1;opacity:.6}.sstage .saxis{stroke:var(--soft);stroke-width:2}
+.sstage .stick{font:600 12px Nunito,sans-serif;fill:var(--soft)}.sstage .slabel{font:700 13px Nunito,sans-serif;fill:var(--soft)}
+.sstage .stxt{font:800 13px Nunito,sans-serif;fill:var(--ink)}.sstage .sgoodt{fill:var(--good)}.sstage .sbadt{fill:var(--bad)}
+.sstage .snum{font:800 15px "JetBrains Mono",monospace;fill:var(--ink)}
+.sstage .sdot{fill:var(--blue);stroke:var(--bg);stroke-width:2}.sstage .sdot2{fill:var(--sun);stroke:var(--ink);stroke-width:1.5}
+.sstage .sline{stroke:var(--coral);stroke-width:3.5;fill:none}.sstage .stan{stroke:var(--good);stroke-width:3.5;fill:none}
+.sstage .scurve{stroke:var(--blue);stroke-width:3.5;fill:none}.sstage .shill{fill:light-dark(#e7f0dd,#1d2d22)}
+.sstage .sgap{stroke:var(--coral);stroke-width:2.5;stroke-dasharray:5 4}.sstage .ssq{fill:var(--coral);stroke:var(--bad);stroke-width:1.5}
+.sstage .srun{stroke:var(--good);stroke-width:3}.sstage .srise{stroke:var(--bad);stroke-width:3}
+.sstage .sball{fill:var(--coral);stroke:var(--ink);stroke-width:2}.sstage .strail{fill:var(--sun)}.sstage .shop{fill:none;stroke:var(--sun);stroke-width:2;stroke-dasharray:4 4}
+.sstage .sbadge{fill:var(--bg);stroke:var(--line);stroke-width:2}.sstage .sbadge.sbad{stroke:var(--coral)}.sstage .sbadge.sgood{stroke:var(--good)}.sstage .sbadge.sblue{stroke:var(--blue)}
+.sstage .sblab{font:700 11px Nunito,sans-serif;fill:var(--soft)}.sstage .sbval{font:800 16px "JetBrains Mono",monospace;fill:var(--ink)}
+.sstage .sbox{fill:var(--bg);stroke:var(--line);stroke-width:1.5}.sstage .sloss{stroke:var(--coral);stroke-width:2.5;fill:none}.sstage .sbar{fill:var(--coral)}
+.sstage .sg1{fill:var(--teal)}.sstage .sg2{fill:var(--blue)}.sstage .sg3{fill:var(--coral)}.sstage .sspoke{stroke:var(--bg);stroke-width:4;stroke-linecap:round}.sstage .shub{fill:var(--bg)}
+.sstage .sposw{stroke:var(--good)}.sstage .snegw{stroke:var(--bad)}.sstage .sin{fill:var(--teal)}.sstage .ssum{fill:var(--blue)}
+.sstage .sin+text,.sstage .ssum+text{fill:#fff}
+.sstage .spulse{fill:var(--sun);stroke:var(--ink);stroke-width:1.5}.sstage .sblame{fill:var(--bad)}
+.sstage .snode{fill:var(--panel2);stroke:var(--line);stroke-width:2}.sstage .snode.sknob{stroke:var(--teal)}.sstage .snode.slossn{stroke:var(--coral)}
+.sstage .m-sarr,.sstage .m-sgood{fill:var(--good)}.sstage .m-sbad{fill:var(--bad)}.sstage .m-sblue{fill:var(--blue)}
+.sstage line.sgood{stroke:var(--good);stroke-width:4}
+.sstage .ssq.savg{fill:var(--sun);stroke:var(--ink)}

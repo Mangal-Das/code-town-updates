@@ -1,10 +1,10 @@
 {
- "version": 11,
+ "version": 12,
  "minAppVersion": "1.1.0",
  "files": [
   {
    "path": "app.js",
-   "sha256": "e4d3f6b47e00711155e6401fe5fda22676a25c5be739cb517b4f541e32ebab96"
+   "sha256": "9355dd662c1ced52ba043ffa67157fc4b72e1b8a7f75ffc1a9b1e97bd1284ebc"
   },
   {
    "path": "codelessons.js",
@@ -52,7 +52,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "98d79ad8cbf27c413f73fb8d6af4cff04684c9822378eac984e448f9db70754d"
+   "sha256": "9e6ee486bdca9f7b95f213fdf0ba76fed4eb980e4b2a64412227cbf1a33794d2"
   },
   {
    "path": "interp.js",
@@ -71,8 +71,12 @@
    "sha256": "7c655387f0eafe8aaa999c41862aa4993d9dcb1d95667711bdeb10b8aca02b40"
   },
   {
+   "path": "stories.js",
+   "sha256": "08c8b464f3b36875e0342b48d47f3fd9201509d9a0bf13db62d24f1ba9799a77"
+  },
+  {
    "path": "style.css",
-   "sha256": "937916ea8db9e97849656a0bbe488455fc11e4f1e68fef0690a51d8d6345a360"
+   "sha256": "6bcb5c92a04e1cde837551b5b0b2fb0928a68327c8f3033a19d277b71697765c"
   },
   {
    "path": "teach-numpy.js",

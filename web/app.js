@@ -143,20 +143,22 @@
   // AI pages: write it yourself in plain Python, and the picture draws what your code works out.
   // The older slider version stays under Play.
   function aiPage(p) {
-    const L = CodeLessons.LESSONS[p.id], vis = VIS[p.id];
-    main.innerHTML = head(p, 'Write it yourself in plain Python, no libraries. The picture on the right draws what your own code has worked out, at whatever step the timeline is on, so drag the timeline to watch it happen. Switch to Town to see the boxes instead.') +
-      (vis ? '<div class="seg viewseg" role="group" aria-label="Lesson view"><button data-v="code" class="on">Code it</button><button data-v="play">Play</button></div>' : '') +
-      '<div id="lab"></div><div id="vis" hidden></div>';
-    Lab.createLab(main.querySelector('#lab'), { id: p.id, code: '', goal: L.goal, example: L.example, examples: false, picture: CodeLessons.picture(p.id), maxSteps: L.maxSteps || 6000 });
-    if (vis) {
-      const box = main.querySelector('#vis');
-      Lessons[vis](box); tuck(box);
-      main.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
-        main.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('on', x === b));
-        box.hidden = b.dataset.v !== 'play'; main.querySelector('#lab').hidden = b.dataset.v !== 'code';
-        window.dispatchEvent(new Event('resize'));
-      });
-    }
+    const L = CodeLessons.LESSONS[p.id], vis = VIS[p.id], story = window.Stories && Stories.STORIES[p.id];
+    // With a story: watch the idea first, then code it. Without one: code it, with the old picture under Play.
+    const tabs = story ? [['watch', 'Watch the idea'], ['code', 'Code it yourself']] : vis ? [['code', 'Code it yourself'], ['play', 'Play']] : [];
+    main.innerHTML = head(p, story ? 'Watch the idea first: step through the story, replay any step, and try the sliders at the end. Then switch to Code it yourself and write it in plain Python. The picture beside your code draws what your own code works out.' : 'Write it yourself in plain Python, no libraries. The picture on the right draws what your own code has worked out, at whatever step the timeline is on.') +
+      (tabs.length ? `<div class="seg viewseg" role="group" aria-label="Lesson view">${tabs.map(([k, t], i) => `<button data-v="${k}" class="${i ? '' : 'on'}">${t}</button>`).join('')}</div>` : '') +
+      `<div id="watch"${story ? '' : ' hidden'}></div><div id="lab"${story ? ' hidden' : ''}></div><div id="vis" hidden></div>`;
+    Lab.createLab(main.querySelector('#lab'), { id: p.id, code: '', goal: L.goal, examples: false, picture: CodeLessons.picture(p.id), maxSteps: L.maxSteps || 6000 });
+    let player = null;
+    if (story) player = Stories.mount(main.querySelector('#watch'), p.id);
+    if (vis && !story) { const box = main.querySelector('#vis'); Lessons[vis](box); tuck(box); }
+    main.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
+      main.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('on', x === b));
+      ['watch', 'lab', 'vis'].forEach(id => { main.querySelector('#' + id).hidden = { watch: 'watch', lab: 'code', vis: 'play' }[id] !== b.dataset.v; });
+      if (b.dataset.v !== 'watch' && player) player.stop();
+      window.dispatchEvent(new Event('resize'));
+    });
   }
 
   const VIS = { numpy: 'numpy', matmul: 'matmul', activation: 'activation', gradient: 'gradient', tinymodel: 'tinyModel', overfit: 'overfit', tokens: 'tokens', attention: 'attention', neuron: 'neuron', loss: 'loss', slope: 'slope', chain: 'gears', backprop: 'backprop' };
