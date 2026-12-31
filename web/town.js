@@ -107,9 +107,9 @@
 
   // ---------- values ----------
   function valShort(v) { return v ? v.r : ''; }
-  function primHTML(v) {
+  function primHTML(v, name) {
     if (v.t === 'str' && v.v.length <= 12 && v.v.length > 0 && !/\n/.test(v.v)) {
-      return `<span class="beads" title="${esc(v.r)}">${[...v.v].map((ch, i) => `<i class="bead${ch === ' ' ? ' sp' : ''}" data-i="${i}">${ch === ' ' ? '·' : esc(ch)}<small>${i}</small></i>`).join('')}</span>`;
+      return `<span class="beads" title="${esc(v.r)}">${[...v.v].map((ch, i) => `<i class="bead${ch === ' ' ? ' sp' : ''}" data-i="${i}"${name ? ` data-tip="${esc(name)}[${i}] = '${esc(ch)}'" data-ty="str"` : ''}>${ch === ' ' ? '·' : esc(ch)}<small>${i}</small></i>`).join('')}</span>`;
     }
     return `<span class="chip t-${v.t}">${esc(v.r)}</span>`;
   }
@@ -119,22 +119,22 @@
     const k = esc(key);
     if (isPrim(v)) {
       const ask = opts.ask === key;
-      return `<div class="var box" data-k="${k}"><div class="lbl">${esc(name)}</div><div class="slot${ask ? ' ask' : ''}" data-slot="${k}">${ask ? '' : primHTML(v)}</div><div class="ty">${v.t === 'none' ? 'None' : v.t}</div></div>`;
+      return `<div class="var box" data-k="${k}"><div class="lbl">${esc(name)}</div><div class="slot${ask ? ' ask' : ''}" data-slot="${k}"${ask ? '' : ` data-tip="${esc(name)} = ${esc(v.r)}" data-ty="${v.t === 'none' ? 'None' : v.t}"`}>${ask ? '' : primHTML(v, name)}</div><div class="ty">${v.t === 'none' ? 'None' : v.t}</div></div>`;
     }
     if (v.t === 'list' || v.t === 'tuple') {
-      const cars = v.items.map((x, i) => `<div class="car" data-i="${i}"><em>${i}</em><span>${esc(x.r)}</span></div>`).join('');
+      const cars = v.items.map((x, i) => `<div class="car" data-i="${i}" data-tip="${esc(name)}[${i}] = ${esc(x.r)}" data-ty="${x.t}"><em>${i}</em><span>${esc(x.r)}</span></div>`).join('');
       return `<div class="var train${v.t === 'tuple' ? ' locked' : ''}" data-k="${k}"><div class="lbl">${esc(name)} ${v.t === 'tuple' ? SVG.lock : ''}</div><div class="rail"><div class="engine">${SVG.engine}</div>${cars || '<span class="empty">&nbsp;empty</span>'}${v.more ? `<span class="empty">+${v.more} more</span>` : ''}</div><div class="ty">${v.t} · ${v.items.length + (v.more || 0)} ${v.t === 'tuple' ? 'locked carriages' : 'carriages'}</div></div>`;
     }
     if (v.t === 'dict') {
-      const lk = v.items.map(([kk, x], i) => `<div class="locker" data-i="${i}" data-key="${esc(kk.r)}"><b class="tag">${esc(kk.r)}</b><span>${esc(x.r)}</span></div>`).join('');
+      const lk = v.items.map(([kk, x], i) => `<div class="locker" data-i="${i}" data-key="${esc(kk.r)}" data-tip="${esc(name)}[${esc(kk.r)}] = ${esc(x.r)}" data-ty="${x.t}"><b class="tag">${esc(kk.r)}</b><span>${esc(x.r)}</span></div>`).join('');
       return `<div class="var" data-k="${k}"><div class="lbl">${esc(name)}</div><div class="lgrid">${lk || '<span class="empty">no lockers yet</span>'}</div><div class="ty">dict · ${v.items.length} lockers</div></div>`;
     }
     if (v.t === 'set') {
-      return `<div class="var" data-k="${k}"><div class="lbl">${esc(name)}</div><div class="bag">${v.items.map(x => `<span class="marble">${esc(x.r)}</span>`).join('') || '<span class="empty">empty bag</span>'}</div><div class="ty">set · no repeats, no order</div></div>`;
+      return `<div class="var" data-k="${k}"><div class="lbl">${esc(name)}</div><div class="bag">${v.items.map(x => `<span class="marble" data-tip="${esc(x.r)} is in ${esc(name)}" data-ty="${x.t}">${esc(x.r)}</span>`).join('') || '<span class="empty">empty bag</span>'}</div><div class="ty">set · no repeats, no order</div></div>`;
     }
-    if (v.t === 'func') return `<div class="var" data-k="${k}"><div class="machine">${SVG.machine}<div><div class="lbl">${esc(name)}</div><code>def ${esc(v.name)}(${esc(v.params.join(', '))})</code></div></div></div>`;
-    if (v.t === 'class') return `<div class="var" data-k="${k}"><div class="cutter">${SVG.cutter}<div><div class="lbl">${esc(name)}</div><code>cookie cutter: ${esc(v.methods.join(', ') || 'no methods')}</code></div></div></div>`;
-    if (v.t === 'obj') return `<div class="var" data-k="${k}"><div class="lbl">${esc(name)}</div><div class="cookie"><b>${esc(v.cls)}</b>${v.attrs.map(([a, x]) => `<div>${esc(a)}: ${esc(x.r)}</div>`).join('') || '<div>plain cookie</div>'}</div><div class="ty">object made by ${esc(v.cls)}</div></div>`;
+    if (v.t === 'func') return `<div class="var" data-k="${k}"><div class="machine" data-tip="def ${esc(v.name)}(${esc(v.params.join(', '))})" data-ty="function">${SVG.machine}<div><div class="lbl">${esc(name)}</div><code>def ${esc(v.name)}(${esc(v.params.join(', '))})</code></div></div></div>`;
+    if (v.t === 'class') return `<div class="var" data-k="${k}"><div class="cutter" data-tip="class ${esc(v.name)}: ${esc(v.methods.join(', ') || 'no methods')}" data-ty="class">${SVG.cutter}<div><div class="lbl">${esc(name)}</div><code>cookie cutter: ${esc(v.methods.join(', ') || 'no methods')}</code></div></div></div>`;
+    if (v.t === 'obj') return `<div class="var" data-k="${k}"><div class="lbl">${esc(name)}</div><div class="cookie"><b>${esc(v.cls)}</b>${v.attrs.map(([a, x]) => `<div data-tip="${esc(name)}.${esc(a)} = ${esc(x.r)}" data-ty="${x.t}">${esc(a)}: ${esc(x.r)}</div>`).join('') || '<div>plain cookie</div>'}</div><div class="ty">object made by ${esc(v.cls)}</div></div>`;
     if (v.t === 'nd') return `<div class="var" data-k="${k}"><div class="lbl">${esc(name)}</div>${trayHTML(v)}<div class="ty">ndarray · shape ${esc(v.shape.join(' × '))}</div></div>`;
     return `<div class="var box" data-k="${k}"><div class="lbl">${esc(name)}</div><div class="slot">${primHTML(v)}</div></div>`;
   }
@@ -185,7 +185,8 @@
     const frames = step.frames.map((f, i) => frameHTML(f, i, step.frames.length, opts)).reverse().join('');
     const newOut = prev && step.out.length > prev.out.length ? prev.out.length : -1;
     const outHTML = step.out ? (newOut >= 0 ? esc(step.out.slice(0, newOut)) + '<span class="new">' + esc(step.out.slice(newOut)) + '</span>' : esc(step.out)) : '';
-    el.innerHTML = `<div class="town">${banner ? `<div class="banner pop">${banner[0]}<div class="b-text">${banner[1]}</div></div>` : '<div class="banner"><div class="b-text">&nbsp;</div></div>'}<div class="bin" title="Old values land here">${SVG.bin}<span>${opts.tossed || 0}</span></div><div class="frames">${frames}</div><div class="console"><b>Output</b><pre>${outHTML}</pre></div></div>`;
+    const lineTag = step.line && opts.codeLine ? `<small class="b-line">Line ${step.line} · ${esc(opts.codeLine.trim())}</small>` : '';
+    el.innerHTML = `<div class="town">${banner ? `<div class="banner pop">${banner[0]}<div class="b-text">${lineTag}${banner[1]}</div></div>` : '<div class="banner"><div class="b-text">&nbsp;</div></div>'}<div class="bin" title="Old values land here">${SVG.bin}<span>${opts.tossed || 0}</span></div><div class="frames">${frames}</div><div class="console"><b>Output</b><pre>${outHTML}</pre></div></div>`;
     const town = el.firstChild;
     let tossed = 0;
     if (animate) tossed = animateDiff(town, step, prev);

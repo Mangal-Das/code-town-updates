@@ -135,6 +135,10 @@
     return null;
   }
 
+  // ---------- pacing ----------
+  // ms: time per step when playing; t: how much slower the town's animations run
+  const SPEEDS = { slow: { ms: 4000, t: 2.4 }, normal: { ms: 2600, t: 1.6 }, fast: { ms: 1100, t: 0.8 } };
+
   // ---------- the lab ----------
   function createLab(root, opts) {
     opts = Object.assign({ code: '', mode: 'watch', examples: true, live: true }, opts || {});
@@ -147,6 +151,7 @@
         <button class="iconbtn ghost" data-a="next" title="Next step" aria-label="Next step">${IC.next}</button>
         <button class="iconbtn ghost" data-a="play" title="Play" aria-label="Play">${IC.play}</button>
         <button class="iconbtn ghost" data-a="reset" title="Back to the start" aria-label="Back to the start">${IC.reset}</button>
+        <select class="speed" data-a="speed" aria-label="Speed" title="How fast Play moves"><option value="slow">Slow</option><option value="normal">Normal</option><option value="fast">Fast</option></select>
         <span class="sep"></span>
         <span class="modeTag" hidden></span>
         <button class="iconbtn ghost" data-a="more" title="More options" aria-label="More options" aria-expanded="false">${IC.more}</button>
@@ -161,15 +166,74 @@
       </div>
       ${opts.goal ? `<div class="goal"><div class="goalrow"><span>${esc(opts.goal)}</span>${opts.example ? `<button class="link" data-a="showex">Show example</button>` : ''}</div>${opts.example ? `<div class="exbox" hidden><pre class="math">${esc(opts.example)}</pre><button class="link" data-a="useex">Put it in the editor</button></div>` : ''}</div>` : ''}
       <div class="labsplit">
-        <div class="editor"><div class="gutter"></div><div class="codewrap"><div class="hl ran" hidden></div><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Python code" placeholder="Type Python here"></textarea></div></div>
+        <div class="editor"><div class="gutter"></div><div class="codewrap"><div class="hl next" hidden></div><div class="hl ran" hidden></div><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Python code" placeholder="Type Python here"></textarea></div></div>
         <div class="stagecard" aria-live="polite"><div class="stage"></div></div>
       </div>
       <div class="timeline"><span class="pos"></span><input type="range" min="0" max="0" value="0" aria-label="Timeline"><span class="score"></span><span class="status"></span></div>
       <div class="missionbox"></div>
     </div>`;
     const $ = s => root.querySelector(s);
-    const ta = $('textarea'), gutter = $('.gutter'), hl = $('.hl'), stage = $('.stage'), stagecard = $('.stagecard'), range = $('.timeline input'), pos = $('.pos'), status = $('.status'), score = $('.score');
+    const ta = $('textarea'), gutter = $('.gutter'), hl = $('.hl.ran'), hlNext = $('.hl.next'), stage = $('.stage'), stagecard = $('.stagecard'), range = $('.timeline input'), pos = $('.pos'), status = $('.status'), score = $('.score');
     ta.value = opts.code;
+    st.speed = 'normal';
+    try { const sp = localStorage.getItem('ct-speed'); if (SPEEDS[sp]) st.speed = sp; } catch (e) { /* ignore */ }
+    const spSel = $('[data-a=speed]');
+    function applySpeed() { spSel.value = st.speed; root.querySelector('.lab').style.setProperty('--t', SPEEDS[st.speed].t); }
+    spSel.addEventListener('change', () => {
+      st.speed = spSel.value; applySpeed();
+      try { localStorage.setItem('ct-speed', st.speed); } catch (e) { /* ignore */ }
+      if (st.playing) { stop(); play(); }
+    });
+    applySpeed();
+
+    // Tap or hover anything in the town to see its value, type and what it held before.
+    let tipEl = null, tipFor = null;
+    function history(key) {
+      const [fi, name] = [+key.split(':')[0], key.slice(key.indexOf(':') + 1)];
+      const out = [];
+      const fname = st.steps[st.i] && st.steps[st.i].frames[fi] && st.steps[st.i].frames[fi].name;
+      for (let i = 0; i <= st.i; i++) {
+        const f = st.steps[i].frames[fi];
+        if (!f || f.name !== fname) continue;
+        const p = f.vars.find(x => x[0] === name);
+        if (!p) continue;
+        if (!out.length || out[out.length - 1].r !== p[1].r) out.push({ r: p[1].r, line: st.steps[i].line });
+      }
+      return out;
+    }
+    function hideTip() { if (tipEl) tipEl.remove(); tipEl = null; if (tipFor) tipFor.classList.remove('tipon'); tipFor = null; }
+    function showTip(el) {
+      if (tipFor === el) return;
+      hideTip();
+      tipFor = el; el.classList.add('tipon');
+      const v = el.closest('.var');
+      let extra = '';
+      if (v && v.dataset.k) {
+        const h = history(v.dataset.k);
+        if (h.length > 1) extra += `<div class="h">Before: ${h.slice(-5).map(x => esc(x.r)).join(' → ')}</div>`;
+        if (h.length && h[h.length - 1].line) extra += `<div class="h">Last changed on line ${h[h.length - 1].line}</div>`;
+      }
+      tipEl = document.createElement('div');
+      tipEl.className = 'tip';
+      tipEl.innerHTML = `<code>${esc(el.dataset.tip)}</code><div class="h">type: ${esc(el.dataset.ty || '')}</div>${extra}`;
+      stagecard.appendChild(tipEl);
+      const a = el.getBoundingClientRect(), b = stagecard.getBoundingClientRect();
+      let x = a.left - b.left, y = a.bottom - b.top + 8;
+      x = Math.max(6, Math.min(x, b.width - tipEl.offsetWidth - 6));
+      if (y + tipEl.offsetHeight > b.height - 6) y = a.top - b.top - tipEl.offsetHeight - 8;
+      tipEl.style.left = x + 'px'; tipEl.style.top = Math.max(6, y) + 'px';
+    }
+    stagecard.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const el = e.target.closest('[data-tip]'); if (el) showTip(el); else hideTip(); });
+    stagecard.addEventListener('pointerleave', hideTip);
+    stagecard.addEventListener('click', e => { const el = e.target.closest('[data-tip]'); if (!el || st.pending) { if (!e.target.closest('.tip')) hideTip(); return; } if (tipFor === el) hideTip(); else showTip(el); });
+    // Arrow keys step through the program; space plays and pauses.
+    root.addEventListener('keydown', e => {
+      if (e.target.closest('textarea, input, select')) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); stop(); next(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); back(); }
+      else if (e.key === ' ' && e.target === stagecard) { e.preventDefault(); play(); }
+    });
+    stagecard.tabIndex = 0;
     if (opts.id) ta.id = 'code-' + opts.id;
 
     function lines() { return ta.value.split('\n'); }
@@ -179,6 +243,13 @@
       for (let i = 1; i <= n; i++) h += `<div class="${i === err ? 'err' : i === cur ? 'cur' : ''}">${i}</div>`;
       gutter.innerHTML = h;
       gutter.scrollTop = ta.scrollTop;
+    }
+    function placeNext(line) {
+      if (!line) { hlNext.hidden = true; return; }
+      const lh = parseFloat(getComputedStyle(ta).lineHeight) || 24;
+      const pad = parseFloat(getComputedStyle(ta).paddingTop) || 10;
+      hlNext.hidden = false;
+      hlNext.style.top = (pad + (line - 1) * lh - ta.scrollTop) + 'px';
     }
     function placeHL(line, err) {
       if (!line) { hl.hidden = true; return; }
@@ -224,6 +295,8 @@
       const cur = st.steps[st.i];
       st.townOpts.animate = !!before; st.townOpts.tossed = st.tossed; st.townOpts.ask = null;
       st.townOpts.error = cur.ev && cur.ev.kind === 'error' ? st.error : null;
+      st.townOpts.codeLine = cur.line ? lines()[cur.line - 1] || '' : '';
+      hideTip(); placeNext(0);
       const t = Town.render(stage, cur, before, st.townOpts);
       if (t) { st.tossed += t; const b = stage.querySelector('.bin span'); if (b) b.textContent = String(st.tossed); }
       range.value = st.i;
@@ -311,6 +384,7 @@
     }
 
     function show(animate) {
+      hideTip();
       const s = st.steps[st.i];
       const prev = animate && st.i > 0 ? st.steps[st.i - 1] : null;
       st.townOpts.animate = !!prev;
@@ -318,12 +392,15 @@
       st.townOpts.ask = null;
       const isErr = s.ev && s.ev.kind === 'error';
       st.townOpts.error = isErr ? st.error : null;
+      st.townOpts.codeLine = s.line ? lines()[s.line - 1] || '' : '';
       const t = Town.render(stage, s, prev, st.townOpts);
       if (t) { st.tossed += t; const b = stage.querySelector('.bin span'); if (b) b.textContent = String(st.tossed); }
       range.value = st.i;
       pos.textContent = st.steps.length > 1 ? `${st.i}/${st.steps.length - 1}` : '';
       drawGutter(s.line, isErr ? s.line : 0);
       placeHL(s.line, isErr);
+      const nx = st.steps[st.i + 1];
+      placeNext(nx && nx.line && nx.line !== s.line && !isErr ? nx.line : 0);
       if (st.i === st.steps.length - 1) { stop(); if (st.mission) checkMission(); }
     }
 
@@ -334,7 +411,7 @@
       if (st.mode !== 'watch') { next(); return; }
       if (st.i >= st.steps.length - 1) st.i = 0;
       const b = $('[data-a=play]'); b.innerHTML = IC.pause; b.title = 'Pause';
-      st.playing = setInterval(() => { if (st.i >= st.steps.length - 1) { stop(); return; } st.i++; show(true); }, opts.speed || 1100);
+      st.playing = setInterval(() => { if (st.i >= st.steps.length - 1) { stop(); return; } st.i++; show(true); }, SPEEDS[st.speed].ms);
     }
 
     async function next() {

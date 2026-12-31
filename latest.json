@@ -1,5 +1,5 @@
 {
- "version": 2,
+ "version": 3,
  "minAppVersion": "1.1.0",
  "files": [
   {
@@ -52,11 +52,11 @@
   },
   {
    "path": "lab.js",
-   "sha256": "12363028a45577502066631ecdb6f9d877ad1109d917e1873bde15d5b4d99710"
+   "sha256": "d9d77ba9976245259c1d27fbef767b620160153ef3d8a33b603db7b051094234"
   },
   {
    "path": "lessons.js",
-   "sha256": "8ddf501e542df25e69fc7044678d6701d4b36cd51ad260ae6168f695d71bdfac"
+   "sha256": "8fecfe245ea50324cfbeb75a03cf8bc3dac533bbb4956e2b3784a37edf44fd3a"
   },
   {
    "path": "pyengine.js",
@@ -64,11 +64,11 @@
   },
   {
    "path": "style.css",
-   "sha256": "daeb615efda7d5bf1f34ca9cf475bb97ebb8b9fc99412a80bc8c3d18f022602c"
+   "sha256": "c5a81d95dff3161c5ffedff2158e0c8f30312096179feba512c37bc6a8b29463"
   },
   {
    "path": "town.js",
-   "sha256": "31d16e2ddab54ef7df1f2f072bf10c096dd58ba5e0d2f699ebd3f660fb797611"
+   "sha256": "3c4f6e18b75ac0de75f531c7861cddf06f3c8c77e580f9c6ba1f6f31c11e5328"
   }
  ]
 }

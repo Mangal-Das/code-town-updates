@@ -90,7 +90,7 @@ main{padding:18px 24px 60px;max-width:1600px;width:100%;margin:0 auto}
 .gutter .err{color:var(--bad);font-weight:800}
 .codewrap{position:relative;overflow:hidden}
 .codewrap textarea{position:relative;z-index:2;display:block;width:100%;height:100%;min-height:400px;margin:0;border:0;outline:0;resize:none;background:transparent;padding:10px 12px;font:16px/var(--lh) var(--mono);white-space:pre;overflow:auto;tab-size:4;caret-color:var(--coral);font-variant-ligatures:none}
-.hl{position:absolute;left:0;right:0;height:var(--lh);z-index:1;pointer-events:none;transition:top .2s}
+.hl{position:absolute;left:0;right:0;height:var(--lh);z-index:1;pointer-events:none;transition:top calc(.25s*var(--t,1.6))}
 .hl.ran{background:light-dark(#d8f6e8,#123d2c);border-left:4px solid var(--good)}
 .hl.err{background:light-dark(#ffe0e2,#4a1820);border-left:4px solid var(--bad)}
 .timeline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:700;color:var(--soft)}
@@ -109,7 +109,7 @@ main{padding:18px 24px 60px;max-width:1600px;width:100%;margin:0 auto}
 .banner svg{flex:none;width:44px;height:44px}
 .banner .b-text{line-height:1.3}
 .banner code{background:var(--panel2);padding:1px 5px;border-radius:6px}
-.banner.pop{animation:pop .35s}
+.banner.pop{animation:pop calc(.35s*var(--t,1.6))}
 .frames{display:flex;flex-direction:column;gap:10px}
 .frame{border-radius:14px;padding:8px;background:light-dark(rgba(255,255,255,.75),rgba(16,20,42,.8));border:2px solid var(--line)}
 .frame>header{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:var(--soft);margin-bottom:6px;flex-wrap:wrap}
@@ -138,10 +138,10 @@ main{padding:18px 24px 60px;max-width:1600px;width:100%;margin:0 auto}
 .bead:nth-child(3n+2){background:var(--teal)}.bead:nth-child(3n){background:var(--blue)}
 .bead.sp{background:var(--panel2);color:var(--soft)}
 .bead small{position:absolute;bottom:-16px;font-size:10px;color:var(--soft);font-weight:700}
-.toss{position:absolute;z-index:5;animation:toss .75s cubic-bezier(.3,.1,.6,1) forwards;pointer-events:none}
-.drop{animation:drop .45s cubic-bezier(.2,1.4,.5,1)}
-.appear{animation:appear .45s ease-out}
-.flash{animation:flash 1s}
+.toss{position:absolute;z-index:5;animation:toss calc(.8s*var(--t,1.6)) cubic-bezier(.3,.1,.6,1) forwards;pointer-events:none}
+.drop{animation:drop calc(.5s*var(--t,1.6)) cubic-bezier(.2,1.4,.5,1)}
+.appear{animation:appear calc(.5s*var(--t,1.6)) ease-out}
+.flash{animation:flash calc(1s*var(--t,1.6))}
 @keyframes toss{0%{transform:translate(0,0) rotate(0)}30%{transform:translate(calc(var(--dx)*.3),calc(var(--dy)*.3 - 60px)) rotate(-90deg)}100%{transform:translate(var(--dx),var(--dy)) rotate(-300deg) scale(.4);opacity:.2}}
 @keyframes drop{0%{transform:translateY(-60px) scale(.6);opacity:0}100%{transform:none;opacity:1}}
 @keyframes appear{0%{transform:scale(.3);opacity:0}100%{transform:none;opacity:1}}
@@ -165,11 +165,11 @@ main{padding:18px 24px 60px;max-width:1600px;width:100%;margin:0 auto}
 .car em{position:absolute;top:-21px;font-style:normal;font-size:11px;color:var(--soft);font-weight:800}
 .car span{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .locked .car{background:light-dark(#7d86a6,#5a6390)}
-.car.slidein{animation:slidein .6s ease-out}
-.car.roll{position:absolute;animation:roll .9s ease-in forwards}
+.car.slidein{animation:slidein calc(.6s*var(--t,1.6)) ease-out}
+.car.roll{position:absolute;animation:roll calc(.9s*var(--t,1.6)) ease-in forwards}
 @keyframes slidein{0%{transform:translateX(160px);opacity:0}100%{transform:none;opacity:1}}
 @keyframes roll{0%{transform:none}100%{transform:translate(140px,30px) rotate(25deg);opacity:0}}
-.robot{position:absolute;top:-6px;width:34px;height:34px;transition:left .45s ease;z-index:4}
+.robot{position:absolute;top:-6px;width:34px;height:34px;transition:left calc(.5s*var(--t,1.6)) ease;z-index:4}
 .robot svg{width:34px;height:34px}
 
 /* lockers */
@@ -178,7 +178,7 @@ main{padding:18px 24px 60px;max-width:1600px;width:100%;margin:0 auto}
 .locker::before{content:"";position:absolute;top:6px;left:10px;right:10px;height:3px;border-top:2px solid rgba(255,255,255,.5);border-bottom:2px solid rgba(255,255,255,.5)}
 .locker .tag{font:700 12px var(--mono);background:var(--sun);color:var(--sunInk);padding:0 6px;border-radius:4px}
 .locker span{font:700 14px var(--mono)}
-.locker.open{animation:dooropen .7s}
+.locker.open{animation:dooropen calc(.7s*var(--t,1.6))}
 @keyframes dooropen{0%{transform:perspective(300px) rotateY(-70deg);transform-origin:left}100%{transform:none}}
 
 /* set bag, machines, cookies, egg tray */
@@ -361,3 +361,13 @@ ul.tight{margin:6px 0;padding-left:20px}ul.tight li{margin:2px 0}
 .labsplit>.stagecard>.stage>.town{flex:1}
 .exbox{justify-items:start}
 .exbox pre{width:100%;margin:0}
+
+/* animation pacing, next line, tooltips */
+.hl.next{background:transparent;border-left:4px dashed var(--line);box-shadow:inset 0 0 0 1px var(--line)}
+.speed{min-height:40px;border-radius:10px;border:2px solid transparent;background:var(--panel);padding:0 8px;font-weight:800;font-size:14px}
+.b-line{display:block;font:600 12px var(--mono);color:var(--soft);margin-bottom:1px;white-space:pre;overflow:hidden;text-overflow:ellipsis}
+[data-tip]{cursor:pointer}
+.tip{position:absolute;z-index:20;max-width:260px;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:none}
+.tip code{background:transparent;color:inherit;font-size:13px}
+.tip .h{opacity:.75;font-size:12px;margin-top:3px}
+.tipon{outline:3px solid var(--sun);outline-offset:2px;border-radius:8px}
