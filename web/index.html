@@ -6,6 +6,7 @@
 <title>Code Town</title>
 <meta name="claude:search" content="Code Town is an interactive visual learning app for Python, NumPy and AI. You type your own Python in a blank live editor on the left while an animated town on the right acts out each line: variables as boxes, lists as trains, dictionaries as lockers, loops as a walking robot and functions as machines. It also has guess-first and be-the-computer modes, missions, friendly error creatures, and interactive pictures for matrix multiplication, gradient descent, attention, tokens and backpropagation. Similar to Python Tutor, made playful.">
 <link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="vendor/codemirror.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -19,6 +20,10 @@
   <nav class="menu" id="menu" aria-label="Topics"></nav>
   <main id="main"><p>Loading the town...</p></main>
 </div>
+<script src="vendor/codemirror.js"></script>
+<script src="vendor/python.js"></script>
+<script src="vendor/closebrackets.js"></script>
+<script src="vendor/matchbrackets.js"></script>
 <script src="interp.js"></script>
 <script src="pyengine.js"></script>
 <script src="town.js"></script>

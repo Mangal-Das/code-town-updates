@@ -166,14 +166,47 @@
       </div>
       ${opts.goal ? `<div class="goal"><div class="goalrow"><span>${esc(opts.goal)}</span>${opts.example ? `<button class="link" data-a="showex">Show example</button>` : ''}</div>${opts.example ? `<div class="exbox" hidden><pre class="math">${esc(opts.example)}</pre><button class="link" data-a="useex">Put it in the editor</button></div>` : ''}</div>` : ''}
       <div class="labsplit">
-        <div class="editor"><div class="gutter"></div><div class="codewrap"><div class="hl next" hidden></div><div class="hl ran" hidden></div><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Python code" placeholder="Type Python here"></textarea></div></div>
+        <div class="editor"><div class="codewrap"><div class="cm-ph">Type Python here</div></div></div>
         <div class="stagecard" aria-live="polite"><div class="stage"></div></div>
       </div>
       <div class="timeline"><span class="pos"></span><input type="range" min="0" max="0" value="0" aria-label="Timeline"><span class="score"></span><span class="status"></span></div>
       <div class="missionbox"></div>
     </div>`;
     const $ = s => root.querySelector(s);
-    const ta = $('textarea'), gutter = $('.gutter'), hl = $('.hl.ran'), hlNext = $('.hl.next'), stage = $('.stage'), stagecard = $('.stagecard'), range = $('.timeline input'), pos = $('.pos'), status = $('.status'), score = $('.score');
+    // The code editor (CodeMirror 5, bundled in vendor/): colours, line numbers, auto brackets, auto indent.
+    const cm = CodeMirror($('.codewrap'), {
+      value: '', mode: 'python', lineNumbers: true, indentUnit: 4, tabSize: 4, indentWithTabs: false,
+      autoCloseBrackets: true, matchBrackets: true, smartIndent: true, electricChars: true,
+      inputStyle: 'contenteditable', spellcheck: false, autocorrect: false, autocapitalize: false, screenReaderLabel: 'Python code',
+      extraKeys: {
+        Tab: c => { if (c.somethingSelected()) c.indentSelection('add'); else c.replaceSelection('    ', 'end', '+input'); },
+        'Shift-Tab': 'indentLess',
+        // Backspace in leading spaces removes one whole indent step, like VS Code
+        Backspace: c => {
+          const cur = c.getCursor(), before = c.getLine(cur.line).slice(0, cur.ch);
+          if (c.somethingSelected() || !cur.ch || !/^ +$/.test(before)) return CodeMirror.Pass;
+          const n = ((cur.ch - 1) % 4) + 1;
+          c.replaceRange('', { line: cur.line, ch: cur.ch - n }, cur, '+delete');
+        },
+        'Cmd-Enter': () => runCode(), 'Ctrl-Enter': () => runCode(),
+      },
+    });
+    const ph = $('.cm-ph');
+    const syncPh = () => { ph.hidden = cm.getValue().length > 0; };
+    // A small stand-in so the rest of the lab can treat the editor like a text box
+    const ta = {
+      get value() { return cm.getValue(); },
+      set value(v) { cm.setValue(v); syncPh(); },
+      addEventListener(type, fn) { if (type === 'input') cm.on('change', (c, ch) => { syncPh(); if (ch.origin !== 'setValue') fn(); }); },
+    };
+    const lineMarks = { ran: null, next: null, err: null };
+    function setLine(kind, line) {
+      const cls = 'cm-' + kind + 'line';
+      if (lineMarks[kind]) { cm.removeLineClass(lineMarks[kind], 'background', cls); lineMarks[kind] = null; }
+      if (line && line <= cm.lineCount()) lineMarks[kind] = cm.addLineClass(line - 1, 'background', cls);
+    }
+    function clearLines() { setLine('ran', 0); setLine('next', 0); setLine('err', 0); }
+    const stage = $('.stage'), stagecard = $('.stagecard'), range = $('.timeline input'), pos = $('.pos'), status = $('.status'), score = $('.score');
     ta.value = opts.code;
     st.speed = 'normal';
     try { const sp = localStorage.getItem('ct-speed'); if (SPEEDS[sp]) st.speed = sp; } catch (e) { /* ignore */ }
@@ -228,43 +261,47 @@
     stagecard.addEventListener('click', e => { const el = e.target.closest('[data-tip]'); if (!el || st.pending) { if (!e.target.closest('.tip')) hideTip(); return; } if (tipFor === el) hideTip(); else showTip(el); });
     // Arrow keys step through the program; space plays and pauses.
     root.addEventListener('keydown', e => {
-      if (e.target.closest('textarea, input, select')) return;
+      if (e.target.closest('textarea, input, select, .CodeMirror')) return;
       if (e.key === 'ArrowRight') { e.preventDefault(); stop(); next(); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); back(); }
       else if (e.key === ' ' && e.target === stagecard) { e.preventDefault(); play(); }
     });
     stagecard.tabIndex = 0;
-    if (opts.id) ta.id = 'code-' + opts.id;
-
     function lines() { return ta.value.split('\n'); }
-    function drawGutter(cur, err) {
-      const n = lines().length;
-      let h = '';
-      for (let i = 1; i <= n; i++) h += `<div class="${i === err ? 'err' : i === cur ? 'cur' : ''}">${i}</div>`;
-      gutter.innerHTML = h;
-      gutter.scrollTop = ta.scrollTop;
-    }
-    function placeNext(line) {
-      if (!line) { hlNext.hidden = true; return; }
-      const lh = parseFloat(getComputedStyle(ta).lineHeight) || 24;
-      const pad = parseFloat(getComputedStyle(ta).paddingTop) || 10;
-      hlNext.hidden = false;
-      hlNext.style.top = (pad + (line - 1) * lh - ta.scrollTop) + 'px';
-    }
+    function drawGutter(cur, err) { setLine('err', err || 0); }
+    function placeNext(line) { setLine('next', line || 0); }
     function placeHL(line, err) {
-      if (!line) { hl.hidden = true; return; }
-      hl.hidden = false;
-      hl.className = 'hl ' + (err ? 'err' : 'ran');
-      const lh = parseFloat(getComputedStyle(ta).lineHeight) || 24;
-      const pad = parseFloat(getComputedStyle(ta).paddingTop) || 10;
-      hl.style.top = (pad + (line - 1) * lh - ta.scrollTop) + 'px';
-      const y = (line - 1) * lh;
-      if (y < ta.scrollTop || y > ta.scrollTop + ta.clientHeight - lh * 2) ta.scrollTop = Math.max(0, y - lh * 3);
+      setLine('ran', err ? 0 : line || 0);
+      if (err) setLine('err', line);
+      if (line && line <= cm.lineCount()) cm.scrollIntoView({ line: line - 1, ch: 0 }, 60);
     }
-    ta.addEventListener('scroll', () => { gutter.scrollTop = ta.scrollTop; const s = st.steps[st.i]; if (s) placeHL(s.line, s.ev && s.ev.kind === 'error'); });
+
+    // Live reactions while typing: boxes named on the current line glow, the box being
+    // given a value wobbles, and a new name gets a wobbling empty box until the line is finished.
+    function reactTyping() {
+      const town = stage.querySelector('.town');
+      if (!town) return;
+      town.querySelectorAll('.wobble,.think').forEach(e => e.classList.remove('wobble', 'think'));
+      town.querySelectorAll('.ghostvar').forEach(e => e.remove());
+      const line = cm.getLine(cm.getCursor().line) || '';
+      const code = line.replace(/#.*$/, '').replace(/(['"]).*?\1/g, '""');
+      const m = /^\s*([A-Za-z_]\w*)\s*([-+*\/%]|\/\/|\*\*)?=(?!=)\s*(.*)$/.exec(code);
+      const names = new Set(code.match(/[A-Za-z_]\w*/g) || []);
+      town.querySelectorAll('.var[data-k]').forEach(v => {
+        const n = v.dataset.k.slice(v.dataset.k.indexOf(':') + 1);
+        if (names.has(n)) v.classList.add(m && m[1] === n ? 'wobble' : 'think');
+      });
+      if (m && !town.querySelector(`.var[data-k$=":${CSS.escape(m[1])}"]`) && !/^(if|while|for|def|class|return|print|elif|else)$/.test(m[1])) {
+        const shelf = town.querySelector('.frame[data-f="0"] .vars');
+        if (shelf) shelf.insertAdjacentHTML('beforeend', `<div class="var box ghostvar wobble"><div class="lbl">${esc(m[1])}</div><div class="slot ask"></div><div class="ty">${m[3].trim() ? 'typing...' : 'waiting for a value'}</div></div>`);
+      }
+      if (/\bprint\s*\(/.test(code)) { const c = town.querySelector('.console'); if (c) c.classList.add('think'); }
+    }
+    cm.on('cursorActivity', () => { if (st.live) reactTyping(); });
     let liveTimer = null;
     ta.addEventListener('input', () => {
-      st.dirty = true; stop(); clearPending(); drawGutter(); hl.hidden = true; saveCode();
+      st.dirty = true; stop(); clearPending(); clearLines(); saveCode();
+      if (st.live) reactTyping();
       if (st.live) {
         clearTimeout(liveTimer);
         const real = st.forceReal || /^\s*(import|from)\s/m.test(ta.value);
@@ -282,14 +319,29 @@
       if (code !== ta.value) return;
       if (!ok) return;
       st.tossed = keepTossed;
+      let unfinished = 0;
       if (st.error && (st.error.type === 'SyntaxError' || st.error.type === 'IndentationError')) {
-        // still typing: keep the town as it was and say so gently
-        st.dirty = true;
         const ln = st.error.line;
+        const typingLine = cm.getCursor().line + 1;
         const lastLine = ta.value.trimEnd().split('\n').length;
-        status.textContent = ln >= lastLine ? `Line ${ln} isn't finished yet` : `Line ${ln} has a mistake. Press Run to see why`;
-        drawGutter(0, ln);
-        return;
+        // The line being typed isn't finished: show the town for everything else, and keep its box wobbling.
+        let ok2 = false;
+        if (ln === typingLine || ln >= lastLine) {
+          const rest = lines().map((t, i) => (i === ln - 1 ? '' : t)).join('\n');
+          ok2 = rest.trim() && await compute(true, rest);
+          if (code !== ta.value) return;
+          if (ok2 && st.error && (st.error.type === 'SyntaxError' || st.error.type === 'IndentationError')) ok2 = false;
+        }
+        if (!ok2) {
+          st.dirty = true;
+          status.textContent = ln >= lastLine || ln === typingLine ? `Line ${ln} isn't finished yet` : `Line ${ln} has a mistake. Press Run to see why`;
+          if (ln !== typingLine) drawGutter(0, ln);
+          reactTyping();
+          return;
+        }
+        st.tossed = keepTossed;
+        st.dirty = true;
+        unfinished = ln;
       }
       st.i = st.steps.length - 1;
       const cur = st.steps[st.i];
@@ -303,8 +355,9 @@
       pos.textContent = st.steps.length > 1 ? `${st.i}/${st.steps.length - 1}` : '';
       const isErr = cur.ev && cur.ev.kind === 'error';
       drawGutter(cur.line, isErr ? cur.line : 0); placeHL(cur.line, isErr);
-      if (/Waiting|finished|mistake/.test(status.textContent)) status.textContent = '';
-      if (st.mission) checkMission();
+      if (unfinished) { status.textContent = `Line ${unfinished} isn't finished yet`; reactTyping(); }
+      else if (/Waiting|finished|mistake/.test(status.textContent)) status.textContent = '';
+      if (st.mission && !unfinished) checkMission();
     }
     function startStep() { return { line: 0, ev: { kind: 'start' }, frames: [{ name: 'Main', vars: [] }], out: '' }; }
     function note(html) {
@@ -312,23 +365,6 @@
       Town.render(stage, st.steps[0], null, {});
       const b = stage.querySelector('.b-text'); if (b) b.innerHTML = html;
     }
-    ta.addEventListener('keydown', e => {
-      if (e.key === 'Tab') {
-        e.preventDefault();
-        const s = ta.selectionStart;
-        ta.setRangeText('    ', s, ta.selectionEnd, 'end');
-        ta.dispatchEvent(new Event('input'));
-      } else if (e.key === 'Enter' && !e.shiftKey && !e.metaKey && !e.ctrlKey) {
-        const s = ta.selectionStart;
-        const before = ta.value.slice(0, s);
-        const cur = before.split('\n').pop();
-        let ind = (/^\s*/.exec(cur) || [''])[0];
-        if (/:\s*(#.*)?$/.test(cur)) ind += '    ';
-        e.preventDefault();
-        ta.setRangeText('\n' + ind, s, ta.selectionEnd, 'end');
-        ta.dispatchEvent(new Event('input'));
-      } else if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); runCode(); }
-    });
     function saveCode() { if (!opts.id) return; try { localStorage.setItem('ct2-code-' + opts.id, ta.value); } catch (e) { /* storage may be off */ } }
     try { const saved = opts.id && !opts.fresh && localStorage.getItem('ct2-code-' + opts.id); if (saved) ta.value = saved; } catch (e) { /* ignore */ }
 
@@ -342,8 +378,8 @@
     }
     function updateScore() { score.textContent = st.mode !== 'watch' && st.asked ? `Right: ${st.right} of ${st.asked}` : ''; }
 
-    async function compute() {
-      const code = ta.value;
+    async function compute(_live, override) {
+      const code = override !== undefined ? override : ta.value;
       let res = null;
       const wantReal = st.forceReal || /^\s*(import|from)\s/m.test(code);
       let unsupported = null;

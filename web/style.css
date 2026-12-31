@@ -371,3 +371,48 @@ ul.tight{margin:6px 0;padding-left:20px}ul.tight li{margin:2px 0}
 .tip code{background:transparent;color:inherit;font-size:13px}
 .tip .h{opacity:.75;font-size:12px;margin-top:3px}
 .tipon{outline:3px solid var(--sun);outline-offset:2px;border-radius:8px}
+
+/* code editor */
+.editor{display:block;position:relative}
+.codewrap{position:relative;height:100%}
+.codewrap .CodeMirror{height:100%;min-height:400px;font:16px/24px var(--mono);background:transparent;color:var(--ink)}
+.CodeMirror-gutters{background:var(--panel);border-right:1px solid var(--line)}
+.CodeMirror-linenumber{color:var(--soft);font-size:13px;padding:0 6px 0 4px}
+.CodeMirror-cursor{border-left:2px solid var(--coral)}
+.CodeMirror-selected,.CodeMirror-focused .CodeMirror-selected{background:light-dark(#d7e6ff,#2a3a6a)}
+.CodeMirror-matchingbracket{color:var(--coral)!important;font-weight:800;text-decoration:underline}
+.CodeMirror-lines{padding:10px 0}
+.CodeMirror pre.CodeMirror-line{padding:0 12px}
+.cm-keyword{color:light-dark(#c2185b,#ff7fae);font-weight:700}
+.cm-builtin{color:light-dark(#6a3fd1,#b79cff)}
+.cm-def{color:light-dark(#1f6fd1,#7fb2ff);font-weight:700}
+.cm-number{color:light-dark(#c25a00,#ffb066)}
+.cm-string,.cm-string-2{color:light-dark(#0f8a5f,#5fe0a8)}
+.cm-comment{color:var(--soft);font-style:italic}
+.cm-operator{color:light-dark(#5a6390,#aeb6dd)}
+.cm-variable-2,.cm-property{color:light-dark(#1f6fd1,#7fb2ff)}
+.cm-atom{color:light-dark(#6a3fd1,#b79cff);font-weight:700}
+.cm-error{color:inherit;text-decoration:underline wavy var(--bad)}
+.cm-ranline{background:light-dark(#d8f6e8,#123d2c);box-shadow:inset 4px 0 0 var(--good)}
+.cm-nextline{background:light-dark(#f4f6fb,#1b2140);box-shadow:inset 4px 0 0 var(--line)}
+.cm-errline{background:light-dark(#ffe0e2,#4a1820);box-shadow:inset 4px 0 0 var(--bad)}
+.cm-ph{position:absolute;left:52px;top:10px;z-index:3;pointer-events:none;color:var(--soft);opacity:.75;font:16px/24px var(--mono)}
+.cm-ph[hidden]{display:none}
+
+/* live reactions while typing */
+@keyframes wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.wobble .slot,.wobble.locked .rail,.wobble .rail,.wobble .lgrid,.wobble .bag,.wobble .cookie{animation:wobble .5s ease-in-out infinite}
+.think{filter:drop-shadow(0 0 6px var(--sun))}
+.console.think{box-shadow:0 0 0 3px var(--sun)}
+.ghostvar{opacity:.85}
+.ghostvar .lbl{background:var(--coral)}
+@media(max-width:560px) and (orientation:portrait){
+  .codewrap .CodeMirror{min-height:360px}
+  .CodeMirror-linenumber{font-size:11px;padding:0 3px}
+  .CodeMirror pre.CodeMirror-line{padding:0 6px}
+  .cm-ph{left:34px}
+}
+@media(prefers-reduced-motion:reduce){.wobble .slot{animation:none}}
+
+.CodeMirror div[contenteditable]:focus-visible,.CodeMirror textarea:focus-visible{outline:none}
+.editor:focus-within{border-color:var(--blue)}

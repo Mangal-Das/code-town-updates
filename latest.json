@@ -1,5 +1,5 @@
 {
- "version": 3,
+ "version": 4,
  "minAppVersion": "1.1.0",
  "files": [
   {
@@ -44,7 +44,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "e383e83f0d779b58280c87d493ead52007cdca23d6520213e863a71eb2451216"
+   "sha256": "8d514eeec2ae7c0bde6059a059b61858b6b8160fec8bd0100d3432bd516e229e"
   },
   {
    "path": "interp.js",
@@ -52,7 +52,7 @@
   },
   {
    "path": "lab.js",
-   "sha256": "d9d77ba9976245259c1d27fbef767b620160153ef3d8a33b603db7b051094234"
+   "sha256": "f6de5c55ec4f74262cc0fff916998f08a24214e986162fdf2064332d4e4aa387"
   },
   {
    "path": "lessons.js",
@@ -64,11 +64,35 @@
   },
   {
    "path": "style.css",
-   "sha256": "c5a81d95dff3161c5ffedff2158e0c8f30312096179feba512c37bc6a8b29463"
+   "sha256": "ac9994a4072468e1211f1d94f0373c5147dc11cab76d92acf11fdfc6afcc456d"
   },
   {
    "path": "town.js",
    "sha256": "3c4f6e18b75ac0de75f531c7861cddf06f3c8c77e580f9c6ba1f6f31c11e5328"
+  },
+  {
+   "path": "vendor/closebrackets.js",
+   "sha256": "143c3014c29254f3531cc30be6d90205084bcfc36cffa6f9b2a46fd42a40be20"
+  },
+  {
+   "path": "vendor/codemirror-LICENSE.txt",
+   "sha256": "168a4becc968f5001e2ee2e0291b6e4daabafc1894a11ade1e11d56e96096e07"
+  },
+  {
+   "path": "vendor/codemirror.css",
+   "sha256": "eb494ea972d2661ef86f7f6ac656dd6786d721e49c9c1b46e1eb967e4b6f9bf3"
+  },
+  {
+   "path": "vendor/codemirror.js",
+   "sha256": "0644e6418c4129c9584b9b772b8b8bdb0b4fbab1efd848a98baf1fe147381f22"
+  },
+  {
+   "path": "vendor/matchbrackets.js",
+   "sha256": "9d0e5ee4c199fcbe487a901860c2cf7d007263852677dd5858098fcaa8580f1e"
+  },
+  {
+   "path": "vendor/python.js",
+   "sha256": "19a59ca387addb04e95002c9adbe2b8c231427ce49369ac537107e3088a6947c"
   }
  ]
 }
