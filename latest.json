@@ -1,10 +1,14 @@
 {
- "version": 7,
+ "version": 8,
  "minAppVersion": "1.1.0",
  "files": [
   {
    "path": "app.js",
-   "sha256": "48cae69d8682283d7df7475cae0e4a1a701718bfa213b7f5a204c2e35fb47942"
+   "sha256": "aa75d70c814541bfe663a65edb09fb94739fdbb7d8f99e0a09e318cfc2e7b51f"
+  },
+  {
+   "path": "codelessons.js",
+   "sha256": "9c87b16e84eaa3cdeea5346fd293e574880dd1bcdcd8164b487cf143eac24802"
   },
   {
    "path": "fonts.css",
@@ -44,7 +48,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "8d514eeec2ae7c0bde6059a059b61858b6b8160fec8bd0100d3432bd516e229e"
+   "sha256": "4a6317c0bbae2a28c867feafb45f8cac2fa7ebce784215a87ecc7b6a129b225a"
   },
   {
    "path": "interp.js",
@@ -52,7 +56,7 @@
   },
   {
    "path": "lab.js",
-   "sha256": "973d46fa0cf9c4399108d0d86cb3e52a1f563e65e051fd8a12eb0119b745effb"
+   "sha256": "98e0e54ce2d045e550cf5696847976705b26b5cf64a626d87cf20dafea240d7e"
   },
   {
    "path": "lessons.js",
@@ -64,11 +68,11 @@
   },
   {
    "path": "style.css",
-   "sha256": "940f3fcfeffcb402368de945700e6ed8ad08b18560cdbecb92c583e9123caad8"
+   "sha256": "fd7c90639d64dff9dc71cb58c1d002ede999223643eb744439e2618fc66c3da0"
   },
   {
    "path": "town.js",
-   "sha256": "3c4f6e18b75ac0de75f531c7861cddf06f3c8c77e580f9c6ba1f6f31c11e5328"
+   "sha256": "3b46f4c18f184db617eaf2a459a2d861edea086cd37ace9329249f713dfa137c"
   },
   {
    "path": "vendor/closebrackets.js",

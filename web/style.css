@@ -462,3 +462,45 @@ ul.tight{margin:6px 0;padding-left:20px}ul.tight li{margin:2px 0}
 .labsplit .codewrap .CodeMirror{min-height:0;height:100%}
 .labsplit>.stagecard{min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .labsplit>.stagecard>.stage{flex:1 0 auto}
+
+/* lesson pictures: drawn from your own code */
+.viewtabs{position:sticky;top:0;z-index:4;display:flex;gap:4px;justify-content:flex-end;padding:8px 10px 0}
+.viewtabs button{min-height:34px;padding:2px 12px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--soft);font-weight:800;font-size:13px}
+.viewtabs button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.picture{padding:6px 12px 14px}
+.picture[hidden],.labsplit>.stagecard>.stage[hidden]{display:none}
+.pic{display:grid;gap:10px}
+.psvg{width:100%;max-width:460px;height:auto;display:block;margin:0 auto}
+.psvg .pt{font:600 12px Nunito,system-ui,sans-serif;fill:var(--soft)}
+.psvg .pb{font-weight:800;fill:var(--ink)}
+.psvg .pw{font-weight:800;fill:#fff}
+.psvg .pbad{font-weight:800;fill:var(--bad)}
+.pneed{display:flex;flex-wrap:wrap;gap:6px}
+.pneed span{font-size:13px;font-weight:700;color:var(--soft);background:var(--bg);border-radius:999px;padding:3px 10px;border:1.5px dashed var(--line)}
+.pneed span.have{color:var(--good);border-style:solid;border-color:var(--good)}
+.pverdict{font-size:15px;line-height:1.45;padding:10px 12px;border-radius:12px;background:var(--bg);color:var(--ink)}
+.pverdict.ok{background:light-dark(#e3f7ec,#103a28);color:var(--good);font-weight:700}
+.pverdict.no{background:light-dark(#fde7e8,#3d1418);color:var(--bad);font-weight:700}
+.pverdict code,.pempty code{font-family:var(--mono);font-size:.92em}
+.pempty{padding:28px 16px;text-align:center;color:var(--soft);font-weight:700;font-size:15px;border:2px dashed var(--line);border-radius:14px}
+.plegend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;font-weight:700;color:var(--soft)}
+.plegend i,.pvocab i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.pmini{display:grid;gap:2px}.pmini b{font-size:12px;color:var(--soft)}.pmini .psvg{max-width:340px}
+.ptiles{display:flex;flex-wrap:wrap;gap:8px}
+.ptile{display:grid;justify-items:center;min-width:56px;padding:8px 10px;border-radius:12px;background:var(--panel2);border:2px solid var(--line)}
+.ptile b{font-family:var(--mono);font-size:16px}.ptile small{font-weight:800;font-size:13px}
+.pvocab{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}
+.pnote{color:var(--soft)}
+.viewseg{margin:0 0 10px}
+#lab[hidden],#vis[hidden]{display:none}
+/* the AI path */
+.pathlist{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:st}
+.pathlist li{counter-increment:st}
+.pathlist a{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;grid-template-areas:"n s k" "n b k" "n p k";align-items:center;column-gap:12px;padding:10px 14px;border-radius:14px;background:var(--panel);color:var(--ink);text-decoration:none;border:2px solid transparent}
+.pathlist a::before{content:counter(st);grid-area:n;display:grid;place-items:center;width:2em;height:2em;border-radius:50%;background:#b48cf0;color:#fff;font-weight:800}
+.pathlist a.done::before{background:var(--good)}
+.pathlist a:hover{border-color:var(--ink)}
+.pst{grid-area:s;font-size:12px;font-weight:800;color:#8a63d2;text-transform:uppercase;letter-spacing:.03em}
+.pathlist b{grid-area:b;font-size:17px}
+.pn{grid-area:p;font-size:13px;color:var(--soft)}
+.pk{grid-area:k;font-size:22px;color:var(--good);font-weight:800}

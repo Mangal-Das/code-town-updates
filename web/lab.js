@@ -26,6 +26,9 @@
     recursion: { title: 'Recursion: Russian dolls', code: "def fact(n):\n    if n <= 1:\n        return 1\n    smaller = fact(n - 1)\n    return n * smaller\n\nanswer = fact(4)\nprint(answer)" },
     classes: { title: 'Classes: cookie cutter and cookies', code: "class Cookie:\n    def __init__(self, flavour, icing):\n        self.flavour = flavour\n        self.icing = icing\n\n    def describe(self):\n        return self.flavour + ' with ' + self.icing\n\na = Cookie('choco', 'pink')\nb = Cookie('vanilla', 'blue')\nb.icing = 'gold'\nprint(a.describe())\nprint(b.describe())" },
     numpy: { title: 'NumPy (real Python)', code: "import numpy as np\nmarks = np.array([[72, 91, 45],\n                  [88, 60, 79]])\nrow_sums = marks.sum(axis=1)\ncol_sums = marks.sum(axis=0)\norder = np.argsort(marks[0])\nprint(row_sums, col_sums, order)" },
+    whileloops: { title: 'while loops: laps around a track', code: "n = 5\nwhile n > 0:\n    print(n)\n    n = n - 1\nprint('Lift off')" },
+    tuples: { title: 'Tuples: a locked train', code: "point = (3, 4)\nx, y = point\nprint(point[0], point[1])\nmoved = (x + 1, y + 1)\nsize = len(moved)\nfor part in moved:\n    print(part)" },
+    tryexcept: { title: 'try / except: a safety net', code: "texts = ['15', 'ten', '12']\ntotal = 0\nfor t in texts:\n    try:\n        total = total + int(t)\n    except ValueError:\n        print('Could not read', t)\nprint(total)" },
     errors: { title: 'Meet an error creature', code: "age = 15\nmessage = 'I am ' + age\nprint(message)" },
   };
 
@@ -49,6 +52,12 @@
       starter: "", check: (g) => g.t === 15 ? [true, 'Five dolls opened, and the answers came back up: 15.'] : [false, 'Return n + total(n - 1) after the if.'] },
     { id: 'cookie', topic: 'classes', title: 'Stamp two cookies', story: 'Write a class Student whose __init__ stores name and marks. Make asha with marks 91 and ben with marks 78. Then set best to the name of the one with higher marks.',
       starter: "", check: (g) => g.best === 'Asha' || g.best === 'asha' ? [true, 'Two cookies from one cutter, each with its own icing.'] : [false, "Make asha = Student('Asha', 91), the same for ben, then compare asha.marks and ben.marks."] },
+    { id: 'countdown', topic: 'whileloops', title: 'Count down to lift off', story: "Start n at 10. While n is more than 0, print n, then take 2 away. After the loop, print 'Lift off'.",
+      starter: "", check: (g, out) => /10\s+8\s+6\s+4\s+2\s+Lift off/.test(out) && g.n === 0 ? [true, 'Five laps, then the check turned False and the rocket left.'] : [false, g.n === undefined ? 'Make a box n holding 10 first.' : `n ends as ${g.n}. Print n inside the loop, take 2 away each lap, and print 'Lift off' after it, not indented.`] },
+    { id: 'unpack', topic: 'tuples', title: 'Unpack the locked train', story: 'Make a tuple point holding 3 and 4. Unpack it into x and y in one line, then make a new tuple moved holding x + 1 and y + 1.',
+      starter: "", check: (g) => g.x === 3 && g.y === 4 && JSON.stringify(g.moved) === '[4,5]' ? [true, 'x and y came out of the locked train, and moved is a brand new tuple (4, 5).'] : [false, g.x === undefined ? 'Try x, y = point to unpack both carriages at once.' : `x is ${g.x}, y is ${g.y} and moved is ${JSON.stringify(g.moved)}. moved should be (4, 5).`] },
+    { id: 'safesum', topic: 'tryexcept', title: 'Catch the bad number', story: "Start with texts = ['15', 'ten', '12'] and total = 0. Add each one to total with int(), inside try, with except ValueError so 'ten' is skipped instead of stopping the program. total should end as 27.",
+      starter: "", check: (g) => g.total === 27 ? [true, "The net caught 'ten', and the loop carried on to 12."] : [false, g.total === undefined ? 'Make total = 0, then loop over texts.' : `total is ${g.total}. Put total = total + int(t) inside try, and except ValueError underneath.`] },
     { id: 'fixme', topic: 'errors', title: 'Calm the creatures', story: 'This code wakes three different error creatures. Fix it so it prints: Asha scored 91.',
       starter: "name = 'Asha'\nscores = [91]\nprint(Name + ' scored ' + scores[1])\n", check: (g, out) => /Asha scored 91/.test(out) ? [true, 'All three creatures went back to sleep.'] : [false, 'Use name in small letters, scores[0], and str() around the number.'] },
   ];
@@ -245,7 +254,7 @@
       ${opts.goal ? `<div class="goal"><div class="goalrow"><span>${esc(opts.goal)}</span>${opts.example ? `<button class="link" data-a="showex">Show example</button>` : ''}</div>${opts.example ? `<div class="exbox" hidden><pre class="math">${esc(opts.example)}</pre><button class="link" data-a="useex">Put it in the editor</button></div>` : ''}</div>` : ''}
       <div class="labsplit">
         <div class="editor"><div class="codewrap"><div class="cm-ph">Type Python here</div></div></div>
-        <div class="stagecard" aria-live="polite"><div class="stage"></div></div>
+        <div class="stagecard" aria-live="polite">${opts.picture ? '<div class="viewtabs" role="group" aria-label="What the right side shows"><button data-view="pic" class="on">Picture</button><button data-view="town">Town</button></div><div class="picture"></div>' : ''}<div class="stage"${opts.picture ? ' hidden' : ''}></div></div>
       </div>
       <div class="timeline"><span class="pos"></span><input type="range" min="0" max="0" value="0" aria-label="Timeline"><span class="score"></span><span class="status"></span></div>
       <div class="missionbox"></div>
@@ -307,6 +316,33 @@
       if (anchor >= vTop - 2 && r.bottom <= vBot + 2) return;
       window.scrollBy({ top: anchor - vTop - 6, behavior: smooth ? 'smooth' : 'auto' });
     }
+    // A lesson can give a picture: it draws what the code has worked out so far, at the step on the timeline.
+    const picEl = $('.picture');
+    let api = null;
+    st.view = opts.picture ? 'pic' : 'town';
+    function globalsAt(step) {
+      const g = {};
+      if (step && step.frames && step.frames[0]) step.frames[0].vars.forEach(([k, v]) => { g[k] = plain(v); });
+      const top = step && step.frames && step.frames.length > 1 ? step.frames[step.frames.length - 1] : null;
+      return { g, local: top ? Object.fromEntries(top.vars.map(([k, v]) => [k, plain(v)])) : {} };
+    }
+    function drawPicture() {
+      if (!opts.picture || !picEl) return;
+      const step = st.steps[st.i];
+      const { g, local } = globalsAt(step);
+      const last = st.i === st.steps.length - 1;
+      try {
+        opts.picture.draw(picEl, g, { local, out: (step && step.out) || '', line: step ? step.line : 0, last, error: last ? st.error : null, empty: !ta.value.trim(), lab: api });
+      } catch (e) { picEl.innerHTML = '<p class="pnote">The picture could not be drawn for this code.</p>'; }
+    }
+    function setView(v) {
+      st.view = v;
+      root.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+      if (picEl) picEl.hidden = v !== 'pic';
+      stage.hidden = v !== 'town';
+      if (v === 'pic') drawPicture(); else show(false);
+    }
+    root.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
     // Scroll the town (not the page) so the box that is changing, or being typed, is visible.
     function focusTown() {
       let hot = stage.querySelector('.wobble') || [...stage.querySelectorAll('.drop,.flash,.slidein,.new,.ghostvar')].pop();
@@ -475,7 +511,7 @@
       hideTip(); placeNext(0);
       const t = Town.render(stage, cur, before, st.townOpts);
       if (t) { st.tossed += t; const b = stage.querySelector('.bin span'); if (b) b.textContent = String(st.tossed); }
-      focusTown();
+      focusTown(); drawPicture();
       range.value = st.i;
       pos.textContent = st.steps.length > 1 ? `${st.i}/${st.steps.length - 1}` : '';
       const isErr = cur.ev && cur.ev.kind === 'error';
@@ -509,7 +545,7 @@
       const wantReal = st.forceReal || /^\s*(import|from)\s/m.test(code);
       let unsupported = null;
       if (!wantReal) {
-        res = MiniPy.run(code);
+        res = MiniPy.run(code, opts.maxSteps ? { maxSteps: opts.maxSteps } : undefined);
         if (res.unsupported) { unsupported = res.unsupported; res = null; }
       }
       if (!res) {
@@ -539,6 +575,9 @@
       stop(); clearPending();
       if (!(await compute())) return;
       if (st.error && st.steps.length <= 2 && (st.error.type === 'SyntaxError' || st.error.type === 'IndentationError')) { st.i = st.steps.length - 1; show(false); return; }
+      // A lesson with a picture jumps to the end, so the picture shows what the whole program worked out.
+      // Drag the timeline or press Play from the start to watch it happen.
+      if (opts.picture && st.view === 'pic' && st.mode === 'watch') { st.i = st.steps.length - 1; show(false); return; }
       show(false);
       if (st.mode === 'watch') play();
       else status.textContent = 'Press Step';
@@ -556,7 +595,7 @@
       st.townOpts.codeLine = s.line ? lines()[s.line - 1] || '' : '';
       const t = Town.render(stage, s, prev, st.townOpts);
       if (t) { st.tossed += t; const b = stage.querySelector('.bin span'); if (b) b.textContent = String(st.tossed); }
-      focusTown();
+      focusTown(); drawPicture();
       range.value = st.i;
       pos.textContent = st.steps.length > 1 ? `${st.i}/${st.steps.length - 1}` : '';
       drawGutter(s.line, isErr ? s.line : 0);
@@ -573,7 +612,9 @@
       if (st.mode !== 'watch') { next(); return; }
       if (st.i >= st.steps.length - 1) st.i = 0;
       const b = $('[data-a=play]'); b.innerHTML = IC.pause; b.title = 'Pause';
-      st.playing = setInterval(() => { if (st.i >= st.steps.length - 1) { stop(); return; } st.i++; show(true); }, SPEEDS[st.speed].ms);
+      // With a lesson picture, the whole run plays in a few seconds instead of one step every few seconds.
+      const ms = SPEEDS[st.speed].ms, per = opts.picture && st.view === 'pic' ? Math.max(30, Math.min(ms / 3, ms * 6 / st.steps.length)) : ms;
+      st.playing = setInterval(() => { if (st.i >= st.steps.length - 1) { stop(); return; } st.i++; show(per >= 600); }, per);
     }
 
     async function next() {
@@ -749,10 +790,12 @@
     const ub = $('[data-a=useex]');
     if (ub) ub.addEventListener('click', () => { ta.value = opts.example; st.dirty = true; drawGutter(); saveCode(); runCode(); });
 
-    return {
+    api = {
+      view: () => st.view, setView,
       load(code, mission) { ta.value = code; st.mission = mission || null; showMission(); st.dirty = true; drawGutter(); saveCode(); if (code.trim()) runCode(); else { st.steps = [startStep()]; st.i = 0; show(false); } },
       setMode,
     };
+    return api;
   }
 
   window.Lab = { createLab, EXAMPLES, MISSIONS, makeQuestion };

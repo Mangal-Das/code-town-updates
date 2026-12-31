@@ -2,8 +2,8 @@
 (function () {
   'use strict';
   const esc = s => Town.esc(s);
-  const G = { start: 'Start here', py: 'Python town', np: 'NumPy', ai: 'AI ideas', nn: 'Neural network maths' };
-  const COL = { start: '#ff5d5d', py: '#0f9488', np: '#c7a05a', ai: '#2f6fe0', nn: '#b48cf0' };
+  const G = { start: 'Start here', py: 'Python town', np: 'NumPy', path: 'Your AI path', ai: 'More AI ideas' };
+  const COL = { start: '#ff5d5d', py: '#0f9488', np: '#c7a05a', path: '#b48cf0', ai: '#2f6fe0' };
 
   const PY = {
     variables: ['Variables', 'Boxes on a shelf', 'A variable is a labelled box. It holds one value at a time. Give it a new value and the old one gets tossed in the bin.', ['Watch the 6 fly into the bin when a becomes 10.', 'The small word under each box is its type: int, float, str or bool.', 'name = name + \' Das\' makes a new string and puts it in the same box.']],
@@ -15,15 +15,22 @@
     functions: ['Functions', 'A machine with chutes', 'A function is a machine. Values go in through the input chute (the parameters), the machine works in its own private space, and return sends the answer out of the output chute.', ['When the machine starts, a new workspace appears on top.', 'Its boxes disappear when it returns. Only the answer comes back.']],
     strings: ['Strings', 'Letter beads on a thread', 'A string is a row of letter beads. Each bead has a number. Slicing snips out a piece with scissors. Strings can\'t be changed in place, so every change makes a new string.', ['Use the scissors above, then run the code below.', 'word[::-1] walks backwards, so the word comes out reversed.']],
     recursion: ['Recursion', 'Russian dolls', 'A recursive function opens a smaller copy of itself, like Russian dolls. Each doll waits inside the last one until the tiniest doll answers, then the answers pass back out.', ['Watch the workspaces stack up: doll 1, doll 2, doll 3...', 'The if n <= 1 line is the tiniest doll. Without it the dolls would never end.']],
+    whileloops: ['while loops', 'Laps around a track', 'A while loop is a runner going round a track. Before each lap it checks the sign: while the check is True it runs another lap, and as soon as it is False it leaves the track. Something inside the loop must change, or it never stops.', ['The banner counts the laps and shows the check before each one.', 'Take away n = n - 1 and the check never turns False, so a creature stops the endless loop.']],
+    tuples: ['Tuples', 'A locked train', "A tuple is a train with locked carriages. You can read any carriage, unpack them into boxes and loop over them, but you can't change, add or remove a carriage. To change one, build a new tuple.", ['The padlock on the label means the carriages are locked.', 'x, y = point unpacks both carriages into two boxes at once.', 'Try point[0] = 5 to meet the creature that guards locked trains.']],
+    tryexcept: ['try / except', 'A safety net', 'try runs some risky lines over a safety net. If an error happens, the net catches it and the except lines run instead of the program stopping. Then the rest of the program carries on.', ["Without try, int('ten') wakes the ValueError creature and the program stops.", 'With try, the net catches it, and the banner says what it caught.']],
     classes: ['Classes and objects', 'Cookie cutter and cookies', 'A class is a cookie cutter. Each object is a cookie stamped out with it. Every cookie has the same shape, but its own icing: its own values for each attribute.', ['__init__ runs once for each new cookie and puts on the icing.', 'Changing b.icing changes only cookie b.']],
   };
 
+  const PY_ORDER = ['variables', 'lists', 'tuples', 'dicts', 'sets', 'loops', 'whileloops', 'ifelse', 'functions', 'tryexcept', 'strings', 'recursion', 'classes'];
   const GOALS = {
+  "whileloops": "Count down from 5 with a while loop, then print 'Lift off'",
+  "tuples": "Make point = (3, 4), unpack it into x and y, then make a new tuple moved",
+  "tryexcept": "Turn '15', 'ten' and '12' into numbers with int(), catching the ValueError for 'ten'",
   "variables": "Make a box a holding 6, then change it to 10",
   "lists": "Make a train with two carriages, append two more, then pop one",
   "dicts": "Make lockers of students and marks, add one, change one",
   "sets": "Make a bag of colours, then add the same colour twice",
-  "loops": "Print 'Parcel for' each house with a for loop, then count down with while",
+  "loops": "Print 'Parcel for' each house with a for loop",
   "ifelse": "Grade a list of marks with if, elif and else",
   "functions": "Write double(x) and call it twice",
   "strings": "Take word = 'python' apart: first letter, last letter, a slice, backwards",
@@ -31,24 +38,18 @@
   "classes": "Make a Cookie class, stamp two cookies, change one's icing"
 };
 
+  const AI_T = { loss: 'Mean squared error', slope: 'Derivatives', chain: 'Chain rule', gradient: 'Gradient descent', tinymodel: 'Fit a line to marks', backprop: 'Backpropagation', neuron: 'One neuron', activation: 'Activation functions', matmul: 'Matrix multiplication', network: 'A small network' };
   const PAGES = [
     { id: 'home', g: 'start', t: 'Playground', s: 'Type any Python, the town reacts' },
     { id: 'missions', g: 'start', t: 'Missions', s: 'Small jobs you win by writing code' },
     { id: 'errors', g: 'start', t: 'Error creatures', s: 'Every error explained by a character' },
-    ...Object.entries(PY).map(([id, p]) => ({ id, g: 'py', t: p[0], s: p[1] })),
+    ...PY_ORDER.map(id => ({ id, g: 'py', t: PY[id][0], s: PY[id][1] })),
     { id: 'numpy', g: 'np', t: 'NumPy arrays', s: 'An egg tray with two axes' },
-    { id: 'matmul', g: 'ai', t: 'Matrix multiplication', s: 'A row meets a column' },
-    { id: 'activation', g: 'ai', t: 'Activation functions', s: 'A gate for the signal' },
-    { id: 'gradient', g: 'ai', t: 'Gradient descent', s: 'A ball rolling into a valley, a physics bridge' },
-    { id: 'tinymodel', g: 'ai', t: 'Your own data', s: 'Train a line on students\' marks' },
+    { id: 'path', g: 'path', t: 'The path', s: 'The AI pages in the order of your daily lessons' },
+    ...CodeLessons.PATH.filter(x => x.id !== 'numpy').map(x => ({ id: x.id, g: 'path', t: AI_T[x.id], s: x.stage })),
     { id: 'overfit', g: 'ai', t: 'Overfitting', s: 'The student who memorised last year\'s paper' },
     { id: 'tokens', g: 'ai', t: 'Tokens', s: 'A sentence chopped into numbered tiles' },
     { id: 'attention', g: 'ai', t: 'Attention', s: 'Spotlights between words' },
-    { id: 'neuron', g: 'nn', t: 'One neuron', s: 'A recipe with every number shown' },
-    { id: 'loss', g: 'nn', t: 'Loss', s: 'A score you bring down with a slider' },
-    { id: 'slope', g: 'nn', t: 'Derivatives', s: 'A slope arrow on the loss curve' },
-    { id: 'chain', g: 'nn', t: 'Chain rule', s: 'Gears whose ratios multiply' },
-    { id: 'backprop', g: 'nn', t: 'Backpropagation', s: 'Passing the blame backwards, then training' },
   ];
   const byId = Object.fromEntries(PAGES.map(p => [p.id, p]));
 
@@ -101,6 +102,11 @@
       main.querySelectorAll('[data-ms]').forEach(b => b.onclick = () => { const m = Lab.MISSIONS.find(x => x.id === b.dataset.ms); main.querySelectorAll('[data-ms]').forEach(x => x.classList.toggle('on', x === b)); lab.load(m.starter, m); });
       Lessons.argsortMission(main.querySelector('#am'));
     },
+    path(p) {
+      const d = CodeLessons.doneSet();
+      main.innerHTML = head(p, 'These pages follow your daily AI lessons, from NumPy to a small network built in plain Python. Each one opens empty: you write the code, and the picture on the right draws what your code works out. A tick appears once your code gets it right.') +
+        `<ol class="pathlist">${CodeLessons.PATH.map(x => { const q = byId[x.id]; return `<li><a href="#${x.id}" class="${d[x.id] ? 'done' : ''}"><span class="pst">${esc(x.stage)}</span><b>${esc(q.t)}</b><span class="pn">${esc(x.note)}</span><span class="pk">${d[x.id] ? '✓' : ''}</span></a></li>`; }).join('')}</ol>`;
+    },
     errors(p) {
       const EX = {
         NameError: "score = 90\nprint(scor)", TypeError: "age = 15\nprint('I am ' + age)", IndexError: "train = ['coal', 'milk', 'mail']\nprint(train[3])",
@@ -125,6 +131,25 @@
     const ex = main.querySelector('[data-ex]');
     main.querySelectorAll('[data-ms]').forEach(b => b.onclick = () => { const m = Lab.MISSIONS.find(x => x.id === b.dataset.ms); lab.load(m.starter, m); ex.hidden = false; });
     if (ex) ex.onclick = () => { lab.load('', null); ex.hidden = true; };
+  }
+
+  // AI pages: write it yourself in plain Python, and the picture draws what your code works out.
+  // The older slider version stays under Play.
+  function aiPage(p) {
+    const L = CodeLessons.LESSONS[p.id], vis = VIS[p.id];
+    main.innerHTML = head(p, 'Write it yourself in plain Python, no libraries. The picture on the right draws what your own code has worked out, at whatever step the timeline is on, so drag the timeline to watch it happen. Switch to Town to see the boxes instead.') +
+      (vis ? '<div class="seg viewseg" role="group" aria-label="Lesson view"><button data-v="code" class="on">Code it</button><button data-v="play">Play</button></div>' : '') +
+      '<div id="lab"></div><div id="vis" hidden></div>';
+    Lab.createLab(main.querySelector('#lab'), { id: p.id, code: '', goal: L.goal, example: L.example, examples: false, picture: CodeLessons.picture(p.id), maxSteps: L.maxSteps || 6000 });
+    if (vis) {
+      const box = main.querySelector('#vis');
+      Lessons[vis](box); tuck(box);
+      main.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
+        main.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('on', x === b));
+        box.hidden = b.dataset.v !== 'play'; main.querySelector('#lab').hidden = b.dataset.v !== 'code';
+        window.dispatchEvent(new Event('resize'));
+      });
+    }
   }
 
   const VIS = { numpy: 'numpy', matmul: 'matmul', activation: 'activation', gradient: 'gradient', tinymodel: 'tinyModel', overfit: 'overfit', tokens: 'tokens', attention: 'attention', neuron: 'neuron', loss: 'loss', slope: 'slope', chain: 'gears', backprop: 'backprop' };
@@ -161,6 +186,7 @@
     where.textContent = p.id === 'home' ? '' : p.t;
     if (pages[p.id]) pages[p.id](p);
     else if (PY[p.id]) pyPage(p);
+    else if (CodeLessons.LESSONS[p.id]) aiPage(p);
     else visPage(p);
     bindInfo();
     setPager(p.id);

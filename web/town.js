@@ -19,7 +19,8 @@
     chute: '<svg viewBox="0 0 44 44"><rect x="4" y="8" width="36" height="20" rx="5" fill="#1b2340"/><path d="M26 28h12l-4 14h-8z" fill="#11895a"/><circle cx="32" cy="38" r="4" fill="#ffcf3f"/><circle cx="14" cy="18" r="5" fill="#ffcf3f"/></svg>',
     print: '<svg viewBox="0 0 44 44"><rect x="8" y="4" width="28" height="12" fill="#fff" stroke="#1b2340" stroke-width="2"/><rect x="2" y="14" width="40" height="18" rx="4" fill="#1b2340"/><rect x="8" y="26" width="28" height="16" fill="#fff" stroke="#1b2340" stroke-width="2"/><path d="M12 32h20M12 37h14" stroke="#ff5d5d" stroke-width="2"/></svg>',
     flag: '<svg viewBox="0 0 44 44"><path d="M10 4v38" stroke="#1b2340" stroke-width="3"/><path d="M12 6h24l-6 8 6 8H12z" fill="#11895a"/></svg>',
-    net: '<svg viewBox="0 0 44 44"><path d="M8 22c6-12 22-12 28 0-6 12-22 12-28 0z" fill="#ffcf3f"/><circle cx="22" cy="22" r="6" fill="#1b2340"/></svg>',
+    net: '<svg viewBox="0 0 44 44"><path d="M4 14 Q22 44 40 14" fill="#ffcf3f" fill-opacity=".35" stroke="#b97a25" stroke-width="2.5"/><path d="M10 18 Q22 36 34 18 M8 14 L22 38 M36 14 L22 38 M15 14 L18 34 M29 14 L26 34" fill="none" stroke="#b97a25" stroke-width="1.5"/><line x1="2" y1="14" x2="42" y2="14" stroke="#1b2340" stroke-width="3" stroke-linecap="round"/><circle cx="22" cy="22" r="5" fill="#ff5d5d"/><circle cx="20.5" cy="21" r="1" fill="#fff"/><circle cx="23.5" cy="21" r="1" fill="#fff"/></svg>',
+    lap: '<svg viewBox="0 0 44 44"><ellipse cx="22" cy="24" rx="17" ry="12" fill="none" stroke="#0f9488" stroke-width="5"/><ellipse cx="22" cy="24" rx="17" ry="12" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="3 4"/><path d="M33 10 l6 4 -7 3z" fill="#0f9488"/><circle cx="22" cy="12" r="4" fill="#ff5d5d" stroke="#1b2340" stroke-width="1.5"/></svg>',
   };
 
   // ---------- error creatures ----------
@@ -62,7 +63,7 @@
       say: m => { const n = (/name '(.+?)'/.exec(m) || [])[1]; return `I looked on every shelf for a box called <code>${esc(n || '?')}</code> and couldn't find one.`; },
       fix: m => { const n = (/name '(.+?)'/.exec(m) || [])[1] || 'it'; return `Check the spelling (capital letters count), or give ${esc(n)} a value on an earlier line, like <code>${esc(n)} = 0</code>. Text needs quote marks: <code>'${esc(n)}'</code>.`; } },
     TypeError: { name: 'Grumpy Mix', look: { color: '#ff8a3d', mouth: 'frown', brow: true, extra: 'half' },
-      say: m => /concatenate|unsupported operand/.test(m) ? "I won't glue a number and a piece of text together. They're different kinds of thing." : /not callable/.test(m) ? "That's a value, not a machine. Only functions can be called with ( )." : /not subscriptable/.test(m) ? "You asked for a box number, but this thing has no numbered boxes." : /missing|takes|argument/.test(m) ? "The machine got the wrong number of things through its input chute." : /not iterable/.test(m) ? "The robot can only walk along lists, strings, ranges and dictionaries, not a single number." : "Two kinds of value met that don't work together.",
+      say: m => /'tuple' object does not support item assignment/.test(m) ? "This train is locked. A tuple's carriages can't be changed, so build a new tuple instead." : /does not support item assignment/.test(m) ? "This value is locked. You can't change its pieces in place, so make a new one." : /concatenate|unsupported operand/.test(m) ? "I won't glue a number and a piece of text together. They're different kinds of thing." : /not callable/.test(m) ? "That's a value, not a machine. Only functions can be called with ( )." : /not subscriptable/.test(m) ? "You asked for a box number, but this thing has no numbered boxes." : /missing|takes|argument/.test(m) ? "The machine got the wrong number of things through its input chute." : /not iterable/.test(m) ? "The robot can only walk along lists, strings, ranges and dictionaries, not a single number." : "Two kinds of value met that don't work together.",
       fix: m => /concatenate|\+: 'int' and 'str'|\+: 'str' and 'int'/.test(m) ? "Turn the number into text with <code>str(5)</code>, or the text into a number with <code>int('5')</code>. An f-string also works: <code>f\"age: {age}\"</code>." : /missing|takes/.test(m) ? 'Count the inputs in the def line and give the machine exactly that many.' : /not iterable/.test(m) ? 'To repeat a number of times, use <code>range(n)</code>.' : 'Check what kind of value each name holds. The little label under each box tells you.' },
     IndexError: { name: 'End-of-train Ida', look: { color: '#ff5d5d', mouth: 'wavy', extra: 'end', look: 4 },
       say: m => /empty/.test(m) ? "The train is empty, so there's no carriage to uncouple." : "I'm standing at the end of the train, and there's no carriage here.",
@@ -153,13 +154,15 @@
       case 'end': return [SVG.flag, 'Finished'];
       case 'iter': return [SVG.robot, `Turn <b>${ev.index + 1}/${ev.total}</b>: ${(ev.names || []).map(n => `<code>${esc(n)}</code> = <code>${esc(val(n))}</code>`).join(', ')}`];
       case 'loopdone': return [SVG.robot, `Loop done: ${ev.total} turns`];
-      case 'branch': return [ev.result ? SVG.switchT : SVG.switchF, `<code>${esc(ev.text)}</code> is <b>${ev.result ? 'True' : 'False'}</b>`];
+      case 'branch':
+        if (ev.loop) return [SVG.lap, ev.result ? `Lap <b>${ev.turn}</b>: <code>${esc(ev.text)}</code> is <b>True</b>, so go round` : `<code>${esc(ev.text)}</code> is <b>False</b>, so leave the track after ${ev.turn} lap${ev.turn === 1 ? '' : 's'}`];
+        return [ev.result ? SVG.switchT : SVG.switchF, `<code>${esc(ev.text)}</code> is <b>${ev.result ? 'True' : 'False'}</b>`];
       case 'else': return [SVG.switchF, 'All False, so <b>else</b> runs'];
       case 'call': return [SVG.machine, `<b>${esc(ev.name)}</b> starts${cur && cur.args ? ' with <code>' + esc(cur.args) + '</code>' : ''}${cur && cur.doll > 1 ? ` · doll ${cur.doll}` : ''}`];
       case 'return': return [SVG.chute, `<b>${esc(ev.name)}</b> returns <code>${esc(ev.value)}</code>`];
       case 'print': { const t = step.out.slice(prev ? prev.out.length : 0).trimEnd(); return [SVG.print, `Printed <code>${esc(t.length > 60 ? t.slice(0, 57) + '...' : t)}</code>`]; }
       case 'def': return [SVG.machine, `Built <b>${esc((ev.names || [])[0])}</b>`];
-      case 'caught': return [SVG.net, `Caught a <b>${esc(ev.type)}</b>`];
+      case 'caught': return [SVG.net, `The safety net caught a <b>${esc(ev.type)}</b>${CREATURES[ev.type] ? ` (${esc(CREATURES[ev.type].name)})` : ''}, so <b>except</b> runs`];
       case 'error': return [SVG.flag, 'Stopped'];
       case 'assign': {
         const ns = (ev.names || []).filter((n, i, a) => a.indexOf(n) === i);
