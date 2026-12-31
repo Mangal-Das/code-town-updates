@@ -287,6 +287,49 @@
     }
     function clearLines() { setLine('ran', 0); setLine('next', 0); setLine('err', 0); }
     const stage = $('.stage'), stagecard = $('.stagecard'), range = $('.timeline input'), pos = $('.pos'), status = $('.status'), score = $('.score');
+    // Keep the editor and the town on screen together: the lab is sized to the window, the editor
+    // scrolls inside its own pane, and the town stays beside it (its own scroll keeps the busy box in view).
+    const split = $('.labsplit');
+    function topBarH() { const t = document.querySelector('.top'); return t ? t.getBoundingClientRect().height : 0; }
+    function fitLab() {
+      if (!document.body.contains(root)) return;
+      const vv = window.visualViewport, vh = vv ? vv.height : innerHeight;
+      const goal = $('.goal'), kb = vv && vv.height < innerHeight - 120;
+      const extra = $('.tools').offsetHeight + $('.timeline').offsetHeight + (goal ? goal.offsetHeight + 10 : 0) + 34;
+      const h = Math.max(kb ? 220 : 320, Math.round(vh - (kb ? 0 : topBarH()) - extra));
+      if (split.style.height !== h + 'px') { split.style.height = h + 'px'; cm.refresh(); }
+    }
+    function alignLab(smooth) {
+      if (!document.body.contains(root)) return;
+      const vv = window.visualViewport, kb = vv && vv.height < innerHeight - 120;
+      const r = split.getBoundingClientRect(), vTop = (vv ? vv.offsetTop : 0) + (kb ? 0 : topBarH()), vBot = (vv ? vv.offsetTop + vv.height : innerHeight);
+      const anchor = ($('.goal') || $('.tools')).getBoundingClientRect().top;
+      if (anchor >= vTop - 2 && r.bottom <= vBot + 2) return;
+      window.scrollBy({ top: anchor - vTop - 6, behavior: smooth ? 'smooth' : 'auto' });
+    }
+    // Scroll the town (not the page) so the box that is changing, or being typed, is visible.
+    function focusTown() {
+      let hot = stage.querySelector('.wobble') || [...stage.querySelectorAll('.drop,.flash,.slidein,.new,.ghostvar')].pop();
+      if (!hot) {
+        // nothing animating: use the names on the line being typed (or the line above it)
+        let ln = cm.getCursor().line, text = '';
+        while (ln >= 0 && !(text = (cm.getLine(ln) || '').replace(/#.*$/, '').trim())) ln--;
+        const names = text.match(/[A-Za-z_]\w*/g) || [];
+        for (const n of names) { const v = stage.querySelector(`.var[data-k$=":${CSS.escape(n)}"]`); if (v) { hot = v; break; } }
+      }
+      if (!hot || stagecard.scrollHeight <= stagecard.clientHeight + 2) return;
+      // offsetHeight ignores the pop-in animation's scale, so a box that is still growing is measured at full size
+      const c = stagecard.getBoundingClientRect(), r = hot.getBoundingClientRect();
+      const mid = (r.top + r.bottom) / 2, h = Math.max(hot.offsetHeight, r.height), top = mid - h / 2, bot = mid + h / 2;
+      if (top < c.top + 12) stagecard.scrollBy({ top: top - c.top - 40, behavior: 'smooth' });
+      else if (bot > c.bottom - 12) stagecard.scrollBy({ top: bot - c.bottom + 40, behavior: 'smooth' });
+    }
+    fitLab();
+    window.addEventListener('resize', fitLab);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { fitLab(); if (cm.hasFocus()) setTimeout(() => alignLab(false), 60); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitLab);
+    cm.on('focus', () => { fitLab(); setTimeout(() => alignLab(true), 30); });
+    cm.on('changes', () => { if (cm.hasFocus()) requestAnimationFrame(() => alignLab(false)); });
     ta.value = opts.code;
     st.speed = 'normal';
     try { const sp = localStorage.getItem('ct-speed'); if (SPEEDS[sp]) st.speed = sp; } catch (e) { /* ignore */ }
@@ -376,6 +419,7 @@
         if (shelf) shelf.insertAdjacentHTML('beforeend', `<div class="var box ghostvar wobble"><div class="lbl">${esc(m[1])}</div><div class="slot ask"></div><div class="ty">${m[3].trim() ? 'typing...' : 'waiting for a value'}</div></div>`);
       }
       if (/\bprint\s*\(/.test(code)) { const c = town.querySelector('.console'); if (c) c.classList.add('think'); }
+      focusTown();
     }
     cm.on('cursorActivity', () => { if (st.live) reactTyping(); });
     let liveTimer = null;
@@ -431,6 +475,7 @@
       hideTip(); placeNext(0);
       const t = Town.render(stage, cur, before, st.townOpts);
       if (t) { st.tossed += t; const b = stage.querySelector('.bin span'); if (b) b.textContent = String(st.tossed); }
+      focusTown();
       range.value = st.i;
       pos.textContent = st.steps.length > 1 ? `${st.i}/${st.steps.length - 1}` : '';
       const isErr = cur.ev && cur.ev.kind === 'error';
@@ -511,6 +556,7 @@
       st.townOpts.codeLine = s.line ? lines()[s.line - 1] || '' : '';
       const t = Town.render(stage, s, prev, st.townOpts);
       if (t) { st.tossed += t; const b = stage.querySelector('.bin span'); if (b) b.textContent = String(st.tossed); }
+      focusTown();
       range.value = st.i;
       pos.textContent = st.steps.length > 1 ? `${st.i}/${st.steps.length - 1}` : '';
       drawGutter(s.line, isErr ? s.line : 0);

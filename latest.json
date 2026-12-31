@@ -1,5 +1,5 @@
 {
- "version": 6,
+ "version": 7,
  "minAppVersion": "1.1.0",
  "files": [
   {
@@ -52,7 +52,7 @@
   },
   {
    "path": "lab.js",
-   "sha256": "588b3edda714c40e2debf6c84d0ee932d26ac947b7ce357a6e476c1a6466a3ee"
+   "sha256": "973d46fa0cf9c4399108d0d86cb3e52a1f563e65e051fd8a12eb0119b745effb"
   },
   {
    "path": "lessons.js",
@@ -64,7 +64,7 @@
   },
   {
    "path": "style.css",
-   "sha256": "8570c743fc29c45579d4d35f974fa618ef0e0d4a6484368bc667af78fab888cb"
+   "sha256": "940f3fcfeffcb402368de945700e6ed8ad08b18560cdbecb92c583e9123caad8"
   },
   {
    "path": "town.js",
