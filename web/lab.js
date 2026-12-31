@@ -254,7 +254,7 @@
       ${opts.goal ? `<div class="goal"><div class="goalrow"><span>${esc(opts.goal)}</span>${opts.example ? `<button class="link" data-a="showex">Show example</button>` : ''}</div>${opts.example ? `<div class="exbox" hidden><pre class="math">${esc(opts.example)}</pre><button class="link" data-a="useex">Put it in the editor</button></div>` : ''}</div>` : ''}
       <div class="labsplit">
         <div class="editor"><div class="codewrap"><div class="cm-ph">Type Python here</div></div></div>
-        <div class="stagecard" aria-live="polite">${opts.picture ? '<div class="viewtabs" role="group" aria-label="What the right side shows"><button data-view="pic" class="on">Picture</button><button data-view="town">Town</button></div><div class="picture"></div>' : ''}<div class="stage"${opts.picture ? ' hidden' : ''}></div></div>
+        <div class="stagecard" aria-live="polite"><div class="viewtabs" role="group" aria-label="What the right side shows"${opts.picture ? '' : ' hidden'}>${opts.picture ? '<button data-view="pic" class="on">Picture</button>' : ''}<button data-view="town"${opts.picture ? '' : ' class="on"'}>Town</button><button data-view="net" hidden>Network</button></div>${opts.picture ? '<div class="picture"></div>' : ''}<div class="netview" hidden></div><div class="stage"${opts.picture ? ' hidden' : ''}></div></div>
       </div>
       <div class="timeline"><span class="pos"></span><input type="range" min="0" max="0" value="0" aria-label="Timeline"><span class="score"></span><span class="status"></span></div>
       <div class="missionbox"></div>
@@ -328,7 +328,22 @@
       const top = step && step.frames && step.frames.length > 1 ? step.frames[step.frames.length - 1] : null;
       return { g, local: top ? Object.fromEntries(top.vars.map(([k, v]) => [k, plain(v)])) : {} };
     }
+    // Your own network: when the code describes one, a Network view draws exactly that network.
+    const netEl = $('.netview'), netBtn = root.querySelector('[data-view=net]'), tabsEl = root.querySelector('.viewtabs');
+    function drawNet() {
+      if (!window.NetView || !netEl) return;
+      const step = st.steps[st.i], code = ta.value;
+      const net = step ? NetView.detect(globalsAt(step).g, code) : null;
+      const has = !!net;
+      if (netBtn.hidden === has) { netBtn.hidden = !has; tabsEl.hidden = !opts.picture && !has; }
+      if (!has) { if (st.view === 'net') setView(opts.picture ? 'pic' : 'town'); return; }
+      if (!st.userView && st.view !== 'net' && !net.missing && net.strong && !st.netShown) { st.netShown = true; setView('net'); return; }
+      if (st.view !== 'net') return;
+      const prev = st.i > 0 ? NetView.detect(globalsAt(st.steps[st.i - 1]).g, code) : null;
+      try { NetView.draw(netEl, net, prev); } catch (e) { netEl.innerHTML = '<p class="pnote">The network could not be drawn for this code.</p>'; }
+    }
     function drawPicture() {
+      drawNet();
       if (!opts.picture || !picEl) return;
       const step = st.steps[st.i];
       const { g, local } = globalsAt(step);
@@ -341,10 +356,11 @@
       st.view = v;
       root.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === v));
       if (picEl) picEl.hidden = v !== 'pic';
+      if (netEl) netEl.hidden = v !== 'net';
       stage.hidden = v !== 'town';
-      if (v === 'pic') drawPicture(); else show(false);
+      if (v === 'pic') drawPicture(); else if (v === 'net') drawNet(); else show(false);
     }
-    root.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+    root.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { st.userView = true; setView(b.dataset.view); }));
     // Scroll the town (not the page) so the box that is changing, or being typed, is visible.
     function focusTown() {
       let hot = stage.querySelector('.wobble') || [...stage.querySelectorAll('.drop,.flash,.slidein,.new,.ghostvar')].pop();

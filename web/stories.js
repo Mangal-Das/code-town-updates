@@ -310,7 +310,343 @@
         },
       };
     })(),
+    // Activation functions
+    activation: {
+      title: 'Doors and dimmers: activation functions',
+      start: { z: -3, op: 0, relu: 0, sig: 0, rd: 0, sd: 0, stack: 0 },
+      steps: [
+        { say: 'A neuron adds up its inputs into a number z. Before it passes z on, it sends it through a gate. Here are some z values, from −3 to 3.', p: { op: 1 } },
+        { say: 'The first gate, ReLU, is like a one-way door. Negative numbers are stopped at 0. Positive numbers walk straight through.', p: { relu: 1, rd: 1 } },
+        { say: 'Watch a value slide from −3 up to 3. Below 0 the output stays flat at 0. Above 0 it rises with z.', p: { z: 3 }, dur: 4200 },
+        { say: 'The second gate, sigmoid, is like a dimmer switch. Very negative means almost off, very positive means almost fully on, and 0 means half.', p: { sig: 1, sd: 1, z: -3 }, dur: 1400, then: { p: { z: 3 }, dur: 4200 } },
+        { say: 'Why bother? Without a gate, stacking two straight lines just gives another straight line. With a gate in between, the line can bend, and bends let a network learn shapes.', p: { stack: 1 } },
+        { say: 'Your turn. Move z and see what each gate gives out.', p: { z: 1, stack: 0 }, turn: true },
+      ],
+      sliders: [{ k: 'z', label: 'z going in', min: -4, max: 4, step: 0.1 }],
+      formula: 'ReLU(z) = max(0, z) &nbsp;&nbsp; sigmoid(z) = <span class="sfr"><span>1</span><span>1 + e<sup>−z</sup></span></span><br><small>In Python: <code>max(0, z)</code> and <code>1 / (1 + 2.71828 ** (-z))</code></small>',
+      draw(p) {
+        const A = S.axes(-4, 4, -0.5, 4, { xticks: [-4, -2, 0, 2, 4], yticks: [0, 1, 2, 3, 4], xl: 'z going in', yl: 'what comes out', right: 190 });
+        let s = S.defs + A.s;
+        const relu = z => Math.max(0, z), sg = z => 1 / (1 + Math.exp(-z));
+        if (p.stack > 0) {
+          s += S.curve(z => 0.4 * z + 1.2, -4, 4, A, 'sline', p.stack * 0.9) + S.text(A.X(-3.6), A.Y(-0.3), 'straight + straight = straight', 'stxt sbadt', 'start', p.stack);
+          s += S.curve(z => relu(z - 1) * 1.3 + relu(-z - 1) * 0.8 + 0.2, -4, 4, A, 'stan', p.stack) + S.text(A.X(-3.6), A.Y(3.8), 'with a gate: it bends', 'stxt sgoodt', 'start', p.stack);
+        } else {
+          if (p.relu > 0) s += S.curve(relu, -4, 4, A, 'scurve', p.relu);
+          if (p.sig > 0) s += S.curve(z => sg(z) * 1, -4, 4, A, 'stan', p.sig);
+          if (p.rd > 0) s += S.dot(A.X(p.z), A.Y(relu(p.z)), 9, 'sdot', p.rd);
+          if (p.sd > 0) s += S.dot(A.X(p.z), A.Y(sg(p.z)), 9, 'sball', p.sd);
+          s += `<line x1="${A.X(p.z)}" y1="${A.T}" x2="${A.X(p.z)}" y2="${H - A.B}" class="sgap" style="opacity:${p.op * 0.6}"/>`;
+        }
+        const kx = W - 170;
+        s += S.badge(kx, 30, 'z going in', f(p.z, 2), '', p.op) + S.badge(kx, 90, 'ReLU gives', f(relu(p.z), 2), 'sblue', p.relu) + S.badge(kx, 150, 'sigmoid gives', f(sg(p.z), 3), 'sgood', p.sig);
+        return s;
+      },
+    },
+
+    // Matrix multiplication
+    matmul: {
+      title: 'Two families go shopping: matrix multiplication',
+      start: { op: 0, c: 0, cells: 0, rowhl: 0 },
+      steps: [
+        { say: 'Two families make a shopping list. Family 1 wants 1 mango and 2 bread. Family 2 wants 3 mango and 4 bread. That table is A.', p: { op: 1 } },
+        { say: 'Two shops have prices. Shop 1: mango 5, bread 7. Shop 2: mango 6, bread 8. That table is B, with one column for each shop.', p: { rowhl: 1 } },
+        { say: 'What does family 1 pay at shop 1? Walk along their row and down the shop\'s column: 1 × 5 + 2 × 7 = 19.', p: { cells: 1, c: 0 }, dur: 2400 },
+        { say: 'Do the same for every family and every shop. Each answer is one row of A meeting one column of B.', p: { c: 3, cells: 4 }, dur: 6000 },
+        { say: 'The whole bill table C is A times B. A neural network layer is exactly this: inputs times weights, every row with every column.', p: {} },
+        { say: 'Your turn. Pick which family and which shop to look at.', p: {}, turn: true },
+      ],
+      sliders: [{ k: 'c', label: 'which cell (0 to 3)', min: 0, max: 3, step: 1 }],
+      formula: 'C[i][j] = A[i][0] × B[0][j] + A[i][1] × B[1][j] + …<br><small>Three loops in Python: i for the row of A, j for the column of B, k to walk along them.</small>',
+      draw(p) {
+        const A = [[1, 2], [3, 4]], B = [[5, 6], [7, 8]], C = [[19, 22], [43, 50]];
+        const c = Math.max(0, Math.min(3, Math.round(p.c))), ci = Math.floor(c / 2), cj = c % 2;
+        const cell = (x, y, v, on, op) => `<g style="opacity:${op}"><rect x="${x}" y="${y}" width="58" height="46" rx="10" class="snode ${on === 2 ? 'sknob' : ''}" style="${on ? 'fill:var(--hi)' : ''}"/>${S.text(x + 29, y + 30, String(v), 'snum')}</g>`;
+        let s = S.defs;
+        s += S.text(137, 40, 'A: what each family buys', 'slabel', 'middle', p.op) + S.text(105, 70, 'mango', 'stick', 'middle', p.op) + S.text(169, 70, 'bread', 'stick', 'middle', p.op);
+        A.forEach((r, i) => { s += S.text(70, 108 + i * 54, `family ${i + 1}`, 'stick', 'end', p.op); r.forEach((v, k) => { s += cell(76 + k * 64, 80 + i * 54, v, p.cells > 0 && i === ci ? 1 : 0, p.op); }); });
+        s += S.text(220, 135, '×', 'snum', 'middle', p.op);
+        s += S.text(320, 40, 'B: prices', 'slabel', 'middle', Math.max(p.rowhl, 0)) + S.text(287, 70, 'shop 1', 'stick', 'middle', p.rowhl) + S.text(351, 70, 'shop 2', 'stick', 'middle', p.rowhl);
+        B.forEach((r, k) => { s += S.text(250, 108 + k * 54, k ? 'bread' : 'mango', 'stick', 'end', p.rowhl); r.forEach((v, j) => { s += cell(258 + j * 64, 80 + k * 54, v, p.cells > 0 && j === cj ? 1 : 0, p.rowhl); }); });
+        s += S.text(410, 135, '=', 'snum', 'middle', p.cells > 0 ? 1 : 0);
+        const shown = Math.floor(p.cells);
+        C.forEach((r, i) => r.forEach((v, j) => { const idx = i * 2 + j; s += cell(430 + j * 64, 80 + i * 54, idx < shown || (idx === c && p.cells > 0) ? v : '', idx === c && p.cells > 0 ? 2 : 0, p.cells > 0 ? 1 : 0); }));
+        if (p.cells > 0) s += S.text(W / 2, 250, `family ${ci + 1} at shop ${cj + 1}: ${A[ci][0]} × ${B[0][cj]} + ${A[ci][1]} × ${B[1][cj]} = ${C[ci][cj]}`, 'snum', 'middle', 1) + S.text(W / 2, 280, 'one row of A meets one column of B', 'slabel', 'middle', 1);
+        return s;
+      },
+    },
+
+    // A small network
+    network: {
+      title: 'Two helpers and a judge: a small network',
+      start: { op: 0, l1: 0, relu: 0, l2: 0, x1: 1, x2: 0.5 },
+      steps: [
+        { say: 'Two numbers come in: x₁ = 1 and x₂ = 0.5. Instead of one neuron, we give them to two helper neurons, side by side. That middle column is the hidden layer.', p: { op: 1 } },
+        { say: 'Each helper has its own weights. Helper 1 works out 0.4 × 1 − 0.6 × 0.5 + 0.1 = 0.2. Helper 2 works out 0.7 × 1 + 0.2 × 0.5 = 0.8.', p: { l1: 1 }, dur: 2600 },
+        { say: 'Each helper passes its answer through a ReLU door. Both are positive here, so both go through. A negative one would be shut to 0.', p: { relu: 1 } },
+        { say: 'The judge at the end mixes the helpers: 0.2 × 1.5 + 0.8 × (−0.8) + 0.2 = −0.14. That is the network\'s answer.', p: { l2: 1 }, dur: 2600 },
+        { say: 'Training a network means nudging every one of these weights with backpropagation, so the judge\'s answer gets closer to the right one.', p: {} },
+        { say: 'Your turn. Change the two inputs and watch the helpers switch on and off.', p: {}, turn: true },
+      ],
+      sliders: [{ k: 'x1', label: 'input x₁', min: -2, max: 2, step: 0.1 }, { k: 'x2', label: 'input x₂', min: -2, max: 2, step: 0.1 }],
+      formula: 'hidden = ReLU(W₁ · x + b₁) &nbsp;&nbsp; out = w₂ · hidden + b₂<br><small>Each layer is a matrix multiplication, a bias, and a gate.</small>',
+      draw(p) {
+        const W1 = [[0.4, -0.6], [0.7, 0.2]], b1 = [0.1, 0], w2 = [1.5, -0.8], b2 = 0.2, x = [p.x1, p.x2];
+        const zs = W1.map((r, h) => r[0] * x[0] + r[1] * x[1] + b1[h]), hs = zs.map(z => Math.max(0, z)), out = hs[0] * w2[0] + hs[1] * w2[1] + b2;
+        const inP = [[80, 110], [80, 230]], hP = [[270, 100], [270, 240]], oP = [460, 170];
+        let s = S.defs;
+        const edge = (a, b, w, op, prog) => { let e = `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" class="${w < 0 ? 'snegw' : 'sposw'}" style="stroke-width:${2 + Math.abs(w) * 4};opacity:${0.2 + 0.7 * op}"/>`; if (prog > 0 && prog < 1) e += S.dot(a[0] + (b[0] - a[0]) * prog, a[1] + (b[1] - a[1]) * prog, 7, 'spulse'); return e; };
+        hP.forEach((hp, h) => inP.forEach((ip, q) => { s += edge(ip, hp, W1[h][q], p.op, p.l1); }));
+        hP.forEach((hp, h) => { s += edge(hp, oP, w2[h], p.op, p.l2); });
+        inP.forEach((ip, q) => { s += S.dot(ip[0], ip[1], 28, 'sin', p.op) + S.text(ip[0], ip[1] + 5, f(x[q], 2), 'snum', 'middle', p.op); });
+        hP.forEach((hp, h) => { const off = p.relu > 0 && hs[h] <= 0; s += S.dot(hp[0], hp[1], 30, off ? 'snode' : 'ssum', p.op) + S.text(hp[0], hp[1] + 5, p.l1 >= 1 ? f(p.relu > 0 ? hs[h] : zs[h], 2) : '', 'snum', 'middle', 1); if (p.relu > 0) s += S.text(hp[0], hp[1] + 50, off ? 'door shut' : 'door open', off ? 'stxt sbadt' : 'stxt sgoodt', 'middle', p.relu); });
+        s += S.dot(oP[0], oP[1], 32, 'ssq', p.op) + S.text(oP[0], oP[1] + 5, p.l2 >= 1 ? f(out, 2) : '', 'snum', 'middle', 1);
+        s += S.text(80, 300, 'inputs', 'slabel', 'middle', p.op) + S.text(270, 310, 'hidden layer', 'slabel', 'middle', p.op) + S.text(460, 230, 'output', 'slabel', 'middle', p.op);
+        return s;
+      },
+    },
+
+    // Softmax
+    softmax: {
+      title: 'From scores to chances: softmax',
+      start: { a: 2, b2: 1, c: 0.1, op: 0, e: 0, n: 0 },
+      steps: [
+        { say: 'A model looks at a photo and gives each animal a score: cat 2, dog 1, bird 0.1. Bigger means more likely, but these are not chances yet.', p: { op: 1 } },
+        { say: 'First, raise e (about 2.718) to the power of each score. Every bar becomes positive, and the biggest score pulls further ahead.', p: { e: 1 }, dur: 2400 },
+        { say: 'Stack the bars and see the total: about 11.1.', p: { n: 0.5 }, dur: 1800 },
+        { say: 'Now divide each bar by the total. The bars shrink into shares that add up to exactly 1: about 66% cat, 24% dog, 10% bird.', p: { n: 1 }, dur: 2400 },
+        { say: 'Your turn. Change the scores. Notice that only the differences between scores matter.', p: {}, turn: true },
+      ],
+      sliders: [{ k: 'a', label: 'cat score', min: -2, max: 4, step: 0.1 }, { k: 'b2', label: 'dog score', min: -2, max: 4, step: 0.1 }, { k: 'c', label: 'bird score', min: -2, max: 4, step: 0.1 }],
+      formula: 'chance of i = <span class="sfr"><span>e<sup>score i</sup></span><span>e<sup>score 1</sup> + e<sup>score 2</sup> + …</span></span><br><small>In Python: <code>exps = [2.71828 ** s for s in scores]</code>, then divide each by <code>sum(exps)</code>.</small>',
+      draw(p) {
+        const names = ['cat', 'dog', 'bird'], sc = [p.a, p.b2, p.c], ex = sc.map(v => Math.exp(v)), tot = ex.reduce((x, y) => x + y, 0), pr = ex.map(v => v / tot);
+        const base = 270, unit = p.n >= 1 ? 200 : 200 / Math.max(...ex.map((v, i) => sc[i] + (v - sc[i]) * p.e).map(Math.abs), 1);
+        let s = S.defs + `<line x1="40" y1="${base}" x2="330" y2="${base}" class="saxis"/>`;
+        names.forEach((nm, i) => {
+          const raw = sc[i] + (ex[i] - sc[i]) * p.e, val = p.n > 0.5 ? raw + (pr[i] - raw) * ((p.n - 0.5) * 2) : raw;
+          const scaleK = p.n > 0.5 ? (200 / Math.max(...ex)) + (200 - 200 / Math.max(...ex)) * ((p.n - 0.5) * 2) : unit;
+          const h = Math.abs(val) * scaleK, x = 60 + i * 95, y = val >= 0 ? base - h : base;
+          s += `<rect x="${x}" y="${y.toFixed(1)}" width="60" height="${h.toFixed(1)}" rx="8" class="${['sg1', 'sg2', 'sg3'][i]}" style="opacity:${p.op}"/>`;
+          s += S.text(x + 30, base + 20, nm, 'slabel', 'middle', p.op) + S.text(x + 30, Math.min(y, base) - 8, p.n >= 1 ? `${Math.round(pr[i] * 100)}%` : f(val, 2), 'snum', 'middle', p.op);
+        });
+        if (p.n > 0) {
+          let y = base; const k = 200 / tot;
+          s += S.text(430, 40, p.n >= 1 ? 'shares of 1' : `total ${f(tot, 1)}`, 'slabel', 'middle', 1);
+          ex.forEach((v, i) => { const h = v * k; y -= h; s += `<rect x="400" y="${y.toFixed(1)}" width="60" height="${h.toFixed(1)}" class="${['sg1', 'sg2', 'sg3'][i]}" style="opacity:${Math.min(1, p.n * 2)}"/>`; });
+          s += S.text(430, base + 20, p.n >= 1 ? '= 1' : 'stacked', 'slabel', 'middle', 1);
+        }
+        return s;
+      },
+    },
+
+    // Cross-entropy
+    crossentropy: {
+      title: 'How surprised were you? Cross-entropy',
+      start: { pc: 0.7, op: 0, curve: 0, show: 0 },
+      steps: [
+        { say: 'The photo really is a cat. The model said: 70% cat. We want a loss that is small when the model is sure and right, and big when it is sure and wrong.', p: { op: 1 } },
+        { say: 'Measure surprise. Take only the chance given to the right answer, and work out minus its log. For 70%, the surprise is about 0.36. Not very surprised.', p: { show: 1 } },
+        { say: 'Now suppose the model gave the cat only 10%. Watch the surprise climb.', p: { pc: 0.1 }, dur: 3000 },
+        { say: 'Here is the whole curve. Near 100% the loss is almost 0. As the chance falls towards 0, the loss shoots up. Being confidently wrong is punished hard.', p: { curve: 1, pc: 0.97 }, dur: 3400 },
+        { say: 'Your turn. Slide the chance the model gives to the right answer.', p: { pc: 0.5 }, turn: true },
+      ],
+      sliders: [{ k: 'pc', label: 'chance for the right answer', min: 0.01, max: 1, step: 0.01 }],
+      formula: 'loss = − log(chance given to the right answer)<br><small>In Python: <code>import math</code>, then <code>loss = -math.log(probs[right])</code></small>',
+      draw(p) {
+        const A = S.axes(0, 1, 0, 5, { xticks: [0, 0.25, 0.5, 0.75, 1], yticks: [0, 1, 2, 3, 4, 5], xl: 'chance given to the right answer', yl: 'loss (surprise)', right: 190 });
+        const L = q => Math.min(5, -Math.log(Math.max(q, 0.0067)));
+        let s = S.defs + A.s;
+        if (p.curve > 0) s += S.curve(L, 0.0067, 1, A, 'scurve', p.curve, 160);
+        const q = Math.max(0.01, Math.min(1, p.pc));
+        // the model's three bars: cat gets q, the rest split the remainder
+        const kx = W - 170, bars = [q, (1 - q) * 0.67, (1 - q) * 0.33];
+        ['cat', 'dog', 'bird'].forEach((nm, i) => { const h = bars[i] * 90; s += `<rect x="${kx + 10 + i * 48}" y="${(140 - h).toFixed(1)}" width="38" height="${h.toFixed(1)}" rx="6" class="${['sg1', 'sg2', 'sg3'][i]}" style="opacity:${p.op}"/>` + S.text(kx + 29 + i * 48, 158, nm, 'stick', 'middle', p.op) + S.text(kx + 29 + i * 48, 132 - h, `${Math.round(bars[i] * 100)}%`, 'stick', 'middle', p.op); });
+        s += S.text(kx + 75, 36, 'the model says', 'slabel', 'middle', p.op);
+        if (p.show > 0) { s += S.dot(A.X(q), A.Y(L(q)), 10, 'sball', p.show) + `<line x1="${A.X(q)}" y1="${A.Y(L(q))}" x2="${A.X(q)}" y2="${H - A.B}" class="sgap" style="opacity:${p.show}"/>`; s += S.badge(kx, 190, 'surprise (loss)', f(-Math.log(q), 3), 'sbad', p.show); }
+        return s;
+      },
+    },
+
+    // A training loop
+    trainloop: {
+      title: 'Practice rounds: a full training loop',
+      start: { ep: 0, op: 0, curve: 0, err: 0 },
+      steps: [
+        { say: 'Six students: how many hours they studied, and whether they passed. Red failed, green passed. We want a curve that gives the chance of passing.', p: { op: 1 } },
+        { say: 'We start knowing nothing: w = 0 and b = 0. The curve is flat at 50% for everyone.', p: { curve: 1 } },
+        { say: 'One round of practice: for each student, guess, see how wrong the guess was, and nudge w and b a little. That is one epoch.', p: { ep: 1, err: 1 }, dur: 1800 },
+        { say: 'Now many rounds. Watch the curve tilt and sharpen, and the total error fall round after round.', p: { ep: 150 }, dur: 7000 },
+        { say: 'After 150 rounds the curve says: under about 3.5 hours, likely fail. Over it, likely pass. Forward, loss, backward, nudge, repeated: that is every training loop, even for huge models.', p: {} },
+        { say: 'Your turn. Choose how many rounds of training to look at.', p: {}, turn: true },
+      ],
+      sliders: [{ k: 'ep', label: 'rounds of training', min: 0, max: 150, step: 1 }],
+      formula: 'for each round: for each example: p = σ(w·x + b), &nbsp; w ← w − lr·(p − y)·x, &nbsp; b ← b − lr·(p − y)<br><small>(p − y) is the blame from cross-entropy, passed back through the sigmoid.</small>',
+      draw(p) {
+        if (!STORIES.trainloop._h) { const X = [1, 2, 3, 4, 5, 6], Y = [0, 0, 0, 1, 1, 1]; let w = 0, b = 0; const h = [[w, b, 3]]; for (let e = 0; e < 150; e++) { let t = 0; X.forEach((x, i) => { const q = 1 / (1 + Math.exp(-(w * x + b))); w -= 0.5 * (q - Y[i]) * x; b -= 0.5 * (q - Y[i]); t += Math.abs(q - Y[i]); }); h.push([w, b, t]); } STORIES.trainloop._h = h; }
+        const hist = STORIES.trainloop._h, e = Math.max(0, Math.min(150, p.ep)), i0 = Math.floor(e), fr = e - i0, a = hist[i0], bb = hist[Math.min(150, i0 + 1)];
+        const w = a[0] + (bb[0] - a[0]) * fr, b = a[1] + (bb[1] - a[1]) * fr;
+        const A = S.axes(0, 7, -0.05, 1.05, { xticks: [0, 1, 2, 3, 4, 5, 6, 7], yticks: [0, 0.5, 1], xl: 'hours studied', yl: 'chance to pass', right: 190 });
+        let s = S.defs + A.s;
+        if (p.curve > 0) s += S.curve(x => 1 / (1 + Math.exp(-(w * x + b))), 0, 7, A, 'scurve', p.curve);
+        [1, 2, 3, 4, 5, 6].forEach((x, i) => { s += S.dot(A.X(x), A.Y(i < 3 ? 0 : 1), 9, i < 3 ? 'ssq' : 'ssum', p.op); });
+        const kx = W - 170;
+        s += S.badge(kx, 26, 'rounds done', String(i0), 'sgood', p.curve) + S.badge(kx, 80, 'w, b', `${f(w, 2)}, ${f(b, 2)}`, 'sblue', p.curve);
+        if (p.err > 0) { const lx = kx, ly = 250, lw = 150, lh = 90, pts = []; for (let q = 0; q <= i0; q += Math.max(1, Math.floor(i0 / 50))) pts.push([lx + q / 150 * lw, ly - hist[q][2] / 3 * lh]); s += `<rect x="${lx}" y="${ly - lh}" width="${lw}" height="${lh}" class="sbox" style="opacity:${p.err}"/>` + S.path(pts, 'sloss', p.err) + S.text(lx + lw / 2, ly + 16, 'total error each round', 'stick', 'middle', p.err); }
+        return s;
+      },
+    },
   };
+
+  // ---------- spoken narration: warmer and simpler than the words on screen ----------
+  const VOICE = {
+    loss: [
+      "Let's start with a little ice-cream stall. On four days, the owner wrote down two things. How hot the day was. And how many cones were sold. Look at the dots. As the days get hotter, more cones are sold.",
+      "Now the owner makes a guess. A simple straight line. On a thirty degree day, the line says, about forty cones. It's only a guess. So let's find out how good it is.",
+      "For each day, we look at the gap. The gap is the distance between what really happened, the dot, and what the line said. Some gaps are small. Some are big.",
+      "Here's a clever trick. We turn each gap into a square. A gap of two becomes a little square of four. A gap of seventeen becomes a big square, two hundred and eighty nine. So now every miss counts as positive. And big misses count much, much more.",
+      "Now we line up all the squares, and ask, what is their average size? That yellow square is the average. That one number is called the mean squared error. The smaller it is, the better our guess.",
+      "Watch what happens when the line moves closer to the dots. The gaps get smaller. The squares shrink. And the error falls. This is what learning means for a machine. Make this number small.",
+      "Now it's your turn. Take your time. Move the sliders, and see if you can make the squares as small as possible. When you're ready, the formula is just below."
+    ],
+    slope: [
+      "Imagine you're riding a bicycle up a curved road. At the bottom it's flat. Higher up, it gets steeper and steeper. You are at the blue dot. The question is simple. How steep is the road, right here?",
+      "Let's look a little way ahead. We go three steps along the road. That's the run. And we see how much higher we got. That's the rise.",
+      "Steepness is just rise divided by run. And this straight line, through both points, has exactly that steepness.",
+      "But the road is curved. So the straight line is only a rough answer. Let's bring the second point closer. Closer. And closer still. Watch the line slowly turn.",
+      "When the step becomes tiny, the line just touches the road at one point. Its steepness is the steepness right here. That number has a special name. The derivative.",
+      "Now let's ride along the hill. Near the bottom, the road is flat, and the slope is almost zero. As we climb, the slope gets bigger. The derivative changes as we move.",
+      "Your turn now. Move along the road with the first slider. And change the size of the step with the second one. Notice how a smaller step gives a better answer."
+    ],
+    gradient: [
+      "Picture yourself on a hillside, at night, in thick fog. You can't see anything. But you want to reach the lowest point of the valley. The blue curve is the ground. In machine learning, this ground is the loss. Lower is better.",
+      "You can't see the bottom. But you can feel the ground under your feet. Here it tilts down to the right, quite steeply. So you know which way to go.",
+      "So you take one step downhill. And here's the idea. When the ground is steep, take a bigger step. When it's gentle, take a smaller step. The step is the learning rate, times the slope.",
+      "Feel the slope again. Take another step. And again. Watch the ball hop down the valley, one step at a time.",
+      "See how the steps get tiny near the bottom? That's because the ground is almost flat there. The ball settles at the lowest point. This is gradient descent. It's how machines learn.",
+      "But be careful. If the learning rate is too big, you jump right over the valley. You land on the other side, and bounce back and forth. Too big a step can stop you from learning.",
+      "Now you try. Choose where to start, and how big each step is. Then press roll again, and watch what happens. Try a tiny rate, and a very big one."
+    ],
+    tinymodel: [
+      "Five students wrote down two things. How many hours they studied. And the marks they got. We want a line that can predict marks, from hours.",
+      "We start with a very lazy line. It predicts zero marks for everyone. Of course, it's very wrong.",
+      "Let's draw each mistake. It's the distance from each student to the line. Right now, every student is far above it.",
+      "Every mistake pulls on the line. Students above the line pull it up. If we add up all the pulls, we learn two things. How to turn the line, that's w. And how to lift it, that's b.",
+      "So we move w and b a tiny bit, in the direction of the pull. Then we measure the mistakes again. And again. And again. Watch the line swing into place. And watch the error curve fall.",
+      "After three hundred small steps, the line fits. About nine and a half more marks for every extra hour of study. Nobody told it this answer. It learned it, from its own mistakes.",
+      "Now it's your turn. Change the learning rate, and press train again. See how a small rate learns slowly, and a big rate can go wrong."
+    ],
+    chain: [
+      "Here are three gears, touching in a row. A big pedal gear. A middle gear. And a small wheel. When you turn one, the next one turns too.",
+      "The middle gear is half the size of the pedal. So for every one turn of the pedal, the middle gear turns two times. We write this rate as d u by d x, equals two.",
+      "The wheel is one third the size of the middle gear. So it turns three times, for every turn of the middle gear. That rate is d y by d u, equals three.",
+      "So, one turn of the pedal makes two turns of the middle gear. And each of those makes three turns of the wheel. Two times three. Six turns. Rates along a chain multiply. That's the chain rule.",
+      "Let's swap in a smaller middle gear, with a rate of four. Now the wheel turns four times three. Twelve times. Every link in the chain matters.",
+      "Your turn. Change each gear's rate, and press turn the pedal. Watch how the total is always the two rates, multiplied."
+    ],
+    neuron: [
+      "Before you leave home, you check two clues. How cloudy the sky looks. Point eight out of one. And the forecast's chance of rain. Point three.",
+      "But you don't trust both clues the same. You trust the forecast more, so its weight is two and a half. The sky's weight is one and a half. Thicker lines mean more trust.",
+      "Each clue travels along its line, and gets multiplied by its weight. Point eight times one and a half, is one point two. Point three times two and a half, is point seven five.",
+      "Now we add them together. And we add one more number, the bias. It's minus one and a half. Think of it as how much you dislike carrying an umbrella. The total, called z, is point four five.",
+      "Last, a gate squashes z into a chance between zero and one. Because z is positive, the chance is more than half. Sixty one percent. So, take the umbrella. That's one neuron.",
+      "Now you play. Change the clues, the trust, and the bias. Watch how the decision changes. A neural network is just many of these, working together."
+    ],
+    backprop: [
+      "Here is a tiny machine. It takes an input, x equals two. It multiplies by a weight, w equals two. Then adds b, which is also two. We wanted the answer to be four.",
+      "First, the forward pass. The numbers flow from left to right. Two times two is four. Plus two is six. But we wanted four. So the loss, six minus four, squared, is four.",
+      "Now the loss looks back and says, z, you are two too big. Its blame on z is two times two. Four. Positive blame means z should go down.",
+      "Now we pass that blame backwards. b was simply added, so it gets the same blame. Four. But w was multiplied by x, which is two. So w's blame is four times two. Eight. This is the chain rule, at work.",
+      "Each knob moves a little, against its blame. w goes down a bit. b goes down a bit. Run it again, and the loss is already smaller.",
+      "Now we repeat. Forward. Blame. Backward. Nudge. Round after round. Watch the loss bars shrink, closer and closer to zero. This is how neural networks learn.",
+      "Now it's your turn. Change the input, the target, and the starting weight. Then run the rounds, and watch the machine learn."
+    ],
+    activation: [
+      "When a neuron adds up its inputs, it gets a number. We call it z. But before passing z on, the neuron sends it through a gate. Here are some values of z, from minus three, to three.",
+      "The first gate is called ReLU. Think of it as a one-way door. If a number is negative, the door stays shut, and out comes zero. If it's positive, it walks straight through.",
+      "Let's watch a value slide from minus three, up to three. See how the output stays flat at zero. Then, once z passes zero, it rises.",
+      "The second gate is called sigmoid. Think of a dimmer switch for a light. Very negative, and the light is almost off. Very positive, and it's almost fully on. And right at zero, it's exactly half.",
+      "Why do we need gates at all? Here's the secret. If you stack straight lines on straight lines, you only ever get another straight line. But put a gate in between, and the line can bend. Bends are what let a network learn interesting shapes.",
+      "Now it's your turn. Move z, and see what each gate gives you."
+    ],
+    matmul: [
+      "Two families are making a shopping list. Family one wants one mango and two loaves of bread. Family two wants three mangoes and four loaves. We'll call this table A.",
+      "Now, two shops have different prices. At shop one, a mango costs five, and bread costs seven. At shop two, a mango is six, and bread is eight. This is table B. One column for each shop.",
+      "So, how much does family one pay at shop one? We walk along the family's row, and down the shop's column, multiplying as we go. One times five, plus two times seven. Nineteen.",
+      "Now we do the same for every family, at every shop. Each answer is just one row of A, meeting one column of B.",
+      "And that whole bill table, C, is A times B. This is matrix multiplication. A layer in a neural network does exactly this. Inputs times weights. Every row, with every column.",
+      "Your turn. Pick a cell, and see which family and which shop it belongs to."
+    ],
+    network: [
+      "Two numbers come in. One, and point five. This time, instead of one neuron, we pass them to two helper neurons, side by side. That middle column is called the hidden layer.",
+      "Each helper has its own weights. Helper one works out its answer. Point two. Helper two works out its answer. Point eight. Same inputs, different weights, different answers.",
+      "Next, each helper's answer goes through a ReLU door. Both answers are positive here, so both doors open. If one were negative, its door would shut, and it would send zero.",
+      "Finally, a judge at the end mixes the two helpers, with its own weights, and adds a bias. The final answer is minus point one four. That is the network's answer.",
+      "To train this network, we would use backpropagation, to nudge every single weight, a little at a time, until the judge's answer gets closer to the right one.",
+      "Now you try. Change the two inputs, and watch the helpers switch on and off."
+    ],
+    softmax: [
+      "A model looks at a photo, and gives each animal a score. Cat, two. Dog, one. Bird, point one. A bigger score means more likely. But these are not chances yet. They don't add up to one.",
+      "So first, we raise the number e, about two point seven, to the power of each score. Watch. Every bar becomes positive. And the biggest score pulls even further ahead.",
+      "Now let's stack all the bars together, and see the total. It's about eleven.",
+      "Finally, we divide each bar by that total. The bars shrink into shares, and together they add up to exactly one. About sixty six percent cat. Twenty four percent dog. And ten percent bird. That's softmax.",
+      "Your turn. Change the scores. Here's something to notice. Only the differences between the scores really matter."
+    ],
+    crossentropy: [
+      "The photo really is a cat. And the model said, seventy percent cat. We want a loss, a score for how wrong the model was. Small when it's sure and right. Big when it's sure and wrong.",
+      "Here's the idea. Measure surprise. We look only at the chance the model gave to the right answer, and take minus its log. For seventy percent, the surprise is about point three six. Not very surprised.",
+      "Now, imagine the model gave the cat only ten percent. Watch the surprise climb.",
+      "Here is the whole curve. When the chance is close to one hundred percent, the loss is almost zero. But as the chance drops towards zero, the loss shoots up. Being confidently wrong is punished hard. This is called cross-entropy.",
+      "Your turn. Slide the chance the model gives to the right answer, and watch the surprise."
+    ],
+    trainloop: [
+      "Here are six students. We know how many hours they studied, and whether they passed. Red means failed. Green means passed. We want a curve that tells us the chance of passing.",
+      "We start knowing nothing at all. w is zero, and b is zero. So the curve is flat. It says fifty percent, for everyone.",
+      "Now, one round of practice. For each student, we make a guess, we see how wrong it was, and we nudge w and b, just a little. One full round like this is called an epoch.",
+      "Now let's do many rounds. Watch the curve tilt, and get sharper. And watch the total error fall, round after round.",
+      "After one hundred and fifty rounds, the curve has learned. Under about three and a half hours, likely fail. Over that, likely pass. Forward, loss, backward, nudge. Again and again. That is every training loop, even for the biggest models in the world.",
+      "Your turn. Choose how many rounds of training you want to look at."
+    ]
+  };
+
+  const Voice = (() => {
+    const ok = typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+    const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } } };
+    const RATES = [['Very slow', 0.65], ['Slow', 0.78], ['Gentle', 0.9], ['Normal', 1]];
+    const NOVELTY = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|princess|deranged|hysterical|grandma|grandpa|eddy|flo\b|reed|rocko|sandy|shelley/i;
+    const LIKED = /samantha|karen|moira|daniel|serena|tessa|rishi|veena|ava|allison|susan|google uk english|google us english|aria|jenny|sonia|libby|neerja/i;
+    const v = { ok, on: LS.get('ct-voice') !== 'off', rate: +(LS.get('ct-voice-rate') || 0.78), name: LS.get('ct-voice-name') || '', token: 0, RATES };
+    v.list = () => ok ? speechSynthesis.getVoices().filter(x => /^en([-_]|$)/i.test(x.lang) && !NOVELTY.test(x.name)) : [];
+    v.score = x => (/premium|enhanced/i.test(x.name) ? 6 : 0) + (/natural|neural/i.test(x.name) ? 5 : 0) + (LIKED.test(x.name) ? 3 : 0) + (x.localService ? 2 : 0) + (/en[-_](gb|us|in|au|ie)/i.test(x.lang) ? 1 : 0);
+    v.pick = () => { const L = v.list(); return L.find(x => x.name === v.name) || L.slice().sort((a, b) => v.score(b) - v.score(a))[0] || null; };
+    v.save = () => { LS.set('ct-voice', v.on ? 'on' : 'off'); LS.set('ct-voice-rate', String(v.rate)); LS.set('ct-voice-name', v.name); };
+    v.stop = () => { v.token++; if (ok) speechSynthesis.cancel(); };
+    // Speak sentence by sentence, with a calm pause after each one, then call done.
+    v.speak = (text, done) => {
+      v.stop();
+      const my = v.token;
+      if (!ok || !v.on || !text) { setTimeout(() => { if (my === v.token) done && done(false); }, 0); return; }
+      const parts = (text.match(/[^.!?]+[.!?]+["')]*\s*|[^.!?]+$/g) || [text]).map(s => s.trim()).filter(Boolean);
+      const voice = v.pick();
+      let n = 0;
+      const next = () => {
+        if (my !== v.token) return;
+        if (n >= parts.length) { done && done(true); return; }
+        const u = new SpeechSynthesisUtterance(parts[n++]);
+        if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'en-GB';
+        u.rate = v.rate; u.pitch = 1; u.volume = 1;
+        let fired = false;
+        const after = () => { if (fired) return; fired = true; clearTimeout(guard); setTimeout(next, Math.round(520 / v.rate)); };
+        // if the browser never reports the end, move on after a fair guess of the time it needs
+        const guard = setTimeout(after, (u.text.length * 85) / v.rate + 2500);
+        u.onend = after; u.onerror = after;
+        speechSynthesis.speak(u);
+      };
+      setTimeout(next, 80);
+    };
+    if (ok) { window.addEventListener('hashchange', v.stop); window.addEventListener('pagehide', v.stop); }
+    return v;
+  })();
 
   // ---------- the player ----------
   function snapshots(st) {
@@ -326,7 +662,7 @@
     el.innerHTML = `<div class="story"><div class="sthead"><b>${esc(st.title)}</b><span class="sstep"></span></div>
       <div class="sstage"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(st.title)}"></svg></div>
       <div class="ssay" aria-live="polite"></div>
-      <div class="sctl"><button class="btn" data-s="back" aria-label="Back">◂ Back</button><button class="btn go" data-s="next">Next ▸</button><button class="btn" data-s="auto">▶ Play all</button><button class="btn" data-s="replay">↺ Replay</button><label class="pill sslow"><input type="checkbox" data-s="slow"> Slower</label><span class="sdots">${st.steps.map((_, k) => `<button class="sdotb" data-k="${k}" aria-label="Step ${k + 1}"></button>`).join('')}</span></div>
+      <div class="sctl"><button class="btn" data-s="back" aria-label="Back">◂ Back</button><button class="btn go" data-s="next">Next ▸</button><button class="btn" data-s="auto">▶ Play all</button><button class="btn" data-s="replay">↺ Replay</button><label class="pill sslow"><input type="checkbox" data-s="slow"> Slower</label>${Voice.ok ? `<button class="btn svbtn" data-s="voice" aria-pressed="${Voice.on}">${Voice.on ? '🔊 Voice on' : '🔇 Voice off'}</button><label class="pill svsel">Voice speed <select data-s="rate">${Voice.RATES.map(([t, r]) => `<option value="${r}"${r === Voice.rate ? ' selected' : ''}>${t}</option>`).join('')}</select></label><label class="pill svsel svname">Voice <select data-s="vname"></select></label>` : ''}<span class="sdots">${st.steps.map((_, k) => `<button class="sdotb" data-k="${k}" aria-label="Step ${k + 1}"></button>`).join('')}</span></div>
       <div class="sturn" hidden><div class="ssliders">${(st.sliders || []).map(sl => `<label class="sslider"><span>${esc(sl.label)} <b data-v="${sl.k}"></b></span><input type="range" min="${sl.min}" max="${sl.max}" step="${sl.step}" data-k="${sl.k}"></label>`).join('')}${id === 'tinymodel' ? '<button class="btn go" data-s="train">Train again</button>' : ''}${id === 'gradient' ? '<button class="btn go" data-s="roll">Roll again</button>' : ''}${id === 'backprop' ? '<button class="btn go" data-s="rounds">Run the rounds</button>' : ''}${id === 'chain' ? '<button class="btn go" data-s="spin">Turn the pedal</button>' : ''}</div><div class="sformula"><div class="tlbl">The formula behind what you just saw</div><div class="sfm">${st.formula}</div></div></div></div>`;
     const svg = el.querySelector('svg'), say = el.querySelector('.ssay'), stepLbl = el.querySelector('.sstep'), turn = el.querySelector('.sturn');
     const draw = () => { svg.innerHTML = st.draw(cur); };
@@ -350,17 +686,32 @@
       el.querySelector('[data-s=next]').disabled = k === st.steps.length - 1;
       turn.hidden = !step.turn;
       const target = Object.assign({}, k ? snaps[k - 1] : st.start, step.p || {});
-      const finish = () => { if (step.turn) { cur.turn = 1; cur.turnOp = 1; syncSliders(); draw(); } if (playing && k < st.steps.length - 1) autoT = setTimeout(() => show(k + 1, true), 1800 + step.say.length * 28); else if (playing) setPlaying(false); };
+      // move on only when both the animation and the voice have finished
+      let waiting = 2, spoke = false;
+      const both = () => { if (--waiting > 0 || i !== k) return; if (playing && k < st.steps.length - 1) autoT = setTimeout(() => show(k + 1, true), spoke ? 900 : 1800 + step.say.length * 28); else if (playing) setPlaying(false); };
+      const finish = () => { if (step.turn) { cur.turn = 1; cur.turnOp = 1; syncSliders(); draw(); } both(); };
+      const lines = VOICE[id];
+      Voice.speak(lines && lines[k] ? lines[k] : step.say, ok => { spoke = ok; both(); });
       if (!animate) { cur = Object.assign({}, snaps[k]); draw(); finish(); return; }
       if (k > 0) cur = Object.assign({}, snaps[k - 1]);
       tween(target, step.dur, () => { if (step.then) tween(Object.assign({}, cur, step.then.p), step.then.dur, finish); else finish(); });
     }
     function setPlaying(v) { playing = v; el.querySelector('[data-s=auto]').textContent = v ? '❚❚ Pause' : '▶ Play all'; if (!v) clearTimeout(autoT); }
+    const pauseBtn = () => { setPlaying(false); Voice.stop(); };
     el.querySelector('[data-s=next]').onclick = () => { setPlaying(false); show(i + 1, true); };
     el.querySelector('[data-s=back]').onclick = () => { setPlaying(false); cancelAnimationFrame(raf); show(i - 1, false); };
     el.querySelector('[data-s=replay]').onclick = () => { setPlaying(false); cur = Object.assign({}, st.start); show(0, true); };
-    el.querySelector('[data-s=auto]').onclick = () => { if (playing) { setPlaying(false); return; } setPlaying(true); if (i >= st.steps.length - 1) { cur = Object.assign({}, st.start); show(0, true); } else show(i + 1, true); };
+    el.querySelector('[data-s=auto]').onclick = () => { if (playing) { pauseBtn(); return; } setPlaying(true); if (i >= st.steps.length - 1) { cur = Object.assign({}, st.start); show(0, true); } else show(i + 1, true); };
     el.querySelector('[data-s=slow]').onchange = e => { slow = e.target.checked; };
+    if (Voice.ok) {
+      const vb = el.querySelector('[data-s=voice]'), rs = el.querySelector('[data-s=rate]'), ns = el.querySelector('[data-s=vname]');
+      const fill = () => { const L = Voice.list(), p = Voice.pick(); ns.innerHTML = L.map(x => `<option value="${esc(x.name)}"${p && x.name === p.name ? ' selected' : ''}>${esc(x.name.replace(/^(Microsoft|Google)\s+/, ''))} (${esc(x.lang)})</option>`).join(''); ns.closest('label').hidden = L.length < 2; };
+      fill(); speechSynthesis.addEventListener('voiceschanged', fill);
+      const sayAgain = () => { if (i >= 0) { const lines = VOICE[id]; Voice.speak(lines && lines[i] ? lines[i] : st.steps[i].say, () => { }); } };
+      vb.onclick = () => { Voice.on = !Voice.on; Voice.save(); vb.setAttribute('aria-pressed', Voice.on); vb.textContent = Voice.on ? '🔊 Voice on' : '🔇 Voice off'; if (Voice.on) sayAgain(); else Voice.stop(); };
+      rs.onchange = () => { Voice.rate = +rs.value; Voice.save(); if (Voice.on) sayAgain(); };
+      ns.onchange = () => { Voice.name = ns.value; Voice.save(); if (Voice.on) sayAgain(); };
+    }
     el.querySelectorAll('.sdotb').forEach(d => d.onclick = () => { setPlaying(false); cancelAnimationFrame(raf); show(+d.dataset.k, false); });
     el.querySelectorAll('.sslider input').forEach(r => r.addEventListener('input', () => { cancelAnimationFrame(raf); cur[r.dataset.k] = +r.value; el.querySelector(`[data-v="${r.dataset.k}"]`).textContent = f(+r.value, 2); draw(); }));
     const replayKey = (key, from, to, dur) => { const b = el.querySelector(`[data-s=${key}]`); if (b) b.onclick = () => { cur[from.k] = from.v; tween(Object.assign({}, cur, to), dur, syncSliders); }; };
@@ -370,8 +721,8 @@
     replayKey('spin', { k: 'th', v: 0 }, { th: 360 }, 3000);
     cur = Object.assign({}, st.start); draw();
     show(0, true);
-    return { show, stop: () => { cancelAnimationFrame(raf); clearTimeout(autoT); } };
+    return { show, stop: () => { cancelAnimationFrame(raf); clearTimeout(autoT); setPlaying(false); Voice.stop(); } };
   }
 
-  window.Stories = { STORIES, mount };
+  window.Stories = { STORIES, VOICE, Voice, mount };
 })();

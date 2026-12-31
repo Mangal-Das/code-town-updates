@@ -39,7 +39,7 @@
   "classes": "Make a Cookie class, stamp two cookies, change one's icing"
 };
 
-  const AI_T = { loss: 'Mean squared error', slope: 'Derivatives', chain: 'Chain rule', gradient: 'Gradient descent', tinymodel: 'Fit a line to marks', backprop: 'Backpropagation', neuron: 'One neuron', activation: 'Activation functions', matmul: 'Matrix multiplication', network: 'A small network' };
+  const AI_T = { loss: 'Mean squared error', slope: 'Derivatives', chain: 'Chain rule', gradient: 'Gradient descent', tinymodel: 'Fit a line to marks', backprop: 'Backpropagation', neuron: 'One neuron', activation: 'Activation functions', matmul: 'Matrix multiplication', network: 'A small network', softmax: 'Softmax', crossentropy: 'Cross-entropy', trainloop: 'A training loop' };
   const PAGES = [
     { id: 'home', g: 'start', t: 'Playground', s: 'Type any Python, the town reacts' },
     { id: 'missions', g: 'start', t: 'Missions', s: 'Small jobs you win by writing code' },

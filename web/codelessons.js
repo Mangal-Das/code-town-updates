@@ -297,6 +297,79 @@
       },
     },
 
+    softmax: {
+      goal: 'scores = [2.0, 1.0, 0.1] for cat, dog and bird. Make exps (2.71828 to the power of each score), total (their sum), and probs (each exp divided by total)',
+      need: ['scores', 'exps', 'total', 'probs'],
+      example: "scores = [2.0, 1.0, 0.1]\nexps = [2.71828 ** s for s in scores]\ntotal = sum(exps)\nprobs = [e / total for e in exps]\nprint(probs)",
+      draw(g) {
+        if (!isNums(g.scores)) return empty(this.need, 'Make the list <code>scores</code>: one raw score for each answer.');
+        const sc = g.scores, n = sc.length, W = 420, H = 230;
+        const cols = [['scores', sc, 'var(--line)'], ['exps', isNums(g.exps) ? g.exps : null, 'var(--sun)'], ['probs', isNums(g.probs) ? g.probs : null, 'var(--blue)']];
+        let s = '';
+        const gw = (W - 20) / 3;
+        cols.forEach(([name, vals, col], c) => {
+          const ox = 10 + c * gw;
+          s += txt(ox + gw / 2, 18, name, 'pt pb');
+          if (!vals) { s += txt(ox + gw / 2, 120, '?', 'pt'); return; }
+          const mx = Math.max(...vals.map(v => Math.abs(v)), 1e-9), bw = Math.min(30, (gw - 20) / vals.length - 6);
+          vals.forEach((v, q) => { const h = Math.abs(v) / mx * 150, x = ox + 10 + q * (bw + 6); s += `<rect x="${x.toFixed(1)}" y="${(190 - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="4" ${S('fill:' + col)}><title>${name}[${q}] = ${f(v)}</title></rect>` + txt(x + bw / 2, 206, f(v, 2), 'pt'); });
+        });
+        let v;
+        const want = sc.map(x => 2.71828 ** x), tot = want.reduce((a, b) => a + b, 0);
+        if (!isNums(g.exps)) v = verdict(null, 'Turn each score into 2.71828 to that power, in <code>exps</code>. Every one becomes positive.');
+        else if (!isNum(g.total)) v = verdict(null, 'Add the exps up into <code>total</code>.');
+        else if (!isNums(g.probs)) v = verdict(null, 'Divide each exp by the total, in <code>probs</code>.');
+        else if (g.probs.length === n && g.probs.every((p, q) => near(p, want[q] / tot, 1e-3))) { v = verdict(true, `probs add up to ${f(g.probs.reduce((a, b) => a + b, 0), 3)}. The biggest score got the biggest share: ${f(g.probs[0] * 100, 1)}%.`); done('softmax'); }
+        else v = verdict(false, `probs should be about [${want.map(e => f(e / tot, 3)).join(', ')}].`);
+        return need(g, this.need) + frame(W, H, s) + v;
+      },
+    },
+
+    crossentropy: {
+      goal: 'import math. probs = [0.7, 0.2, 0.1] and the right answer is right = 0. Make loss = minus the natural log of the chance given to the right answer. Then make losses, the loss for each chance in chances = [0.9, 0.5, 0.1, 0.01]',
+      need: ['probs', 'right', 'loss', 'losses'],
+      example: "import math\nprobs = [0.7, 0.2, 0.1]\nright = 0\nloss = -math.log(probs[right])\nchances = [0.9, 0.5, 0.1, 0.01]\nlosses = [-math.log(p) for p in chances]\nprint(loss, losses)",
+      draw(g) {
+        const W = 420, H = 230, P = 36, a = axesBox(W, H, P, [0, 1], [0, 5], ['chance for the right answer', 'loss']);
+        let s = a.s, pts = [];
+        for (let q = 1; q <= 100; q++) { const p = q / 100; pts.push([a.X(p), a.Y(Math.min(5, -Math.log(p)))]); }
+        s += line(pts, 'stroke:var(--line);stroke-width:2;stroke-dasharray:5 4');
+        if (isNums(g.chances) && isNums(g.losses)) g.chances.forEach((p, q) => { if (isNum(g.losses[q])) s += dot(a.X(p), a.Y(Math.min(5, g.losses[q])), 6, 'fill:var(--coral)', `chance ${p} gives loss ${f(g.losses[q])}`); });
+        if (isNums(g.probs) && isNum(g.right) && g.probs[g.right] !== undefined && isNum(g.loss)) s += dot(a.X(g.probs[g.right]), a.Y(Math.min(5, g.loss)), 8, 'fill:var(--blue)', `your loss ${f(g.loss)}`);
+        let v;
+        if (!isNums(g.probs) || !isNum(g.right)) return empty(this.need, 'Make <code>probs</code>, the model\'s chances, and <code>right</code>, the position of the right answer.');
+        const want = -Math.log(g.probs[g.right]);
+        if (!isNum(g.loss)) v = verdict(null, 'Find the chance the model gave the right answer, and take minus its log, into <code>loss</code>.');
+        else if (!near(g.loss, want, 1e-4)) v = verdict(false, `<code>loss</code> should be ${f(want)}: minus the log of ${f(g.probs[g.right])}.`);
+        else if (!isNums(g.losses)) v = verdict(null, `loss = ${f(g.loss)}. Now make <code>losses</code> for each chance in <code>chances</code> and watch the curve.`);
+        else { v = verdict(true, 'Sure and right costs almost nothing. Sure and wrong costs a lot. That is cross-entropy.'); done('crossentropy'); }
+        return need(g, this.need) + frame(W, H, s) + v;
+      },
+    },
+
+    trainloop: {
+      goal: 'hours = [1, 2, 3, 4, 5, 6] and passed = [0, 0, 0, 1, 1, 1]. Start w = 0, b = 0, lr = 0.5. Loop 150 times over every student: p = 1 / (1 + 2.71828 ** (-(w * x + b))), then move w by lr × (p − y) × x and b by lr × (p − y), downhill. Keep each round\'s total error in errors',
+      need: ['hours', 'passed', 'w', 'b', 'errors'],
+      maxSteps: 40000,
+      example: "hours = [1, 2, 3, 4, 5, 6]\npassed = [0, 0, 0, 1, 1, 1]\nw = 0.0\nb = 0.0\nlr = 0.5\nerrors = []\nfor epoch in range(150):\n    total = 0\n    for i in range(len(hours)):\n        x = hours[i]\n        y = passed[i]\n        p = 1 / (1 + 2.71828 ** (-(w * x + b)))\n        w = w - lr * (p - y) * x\n        b = b - lr * (p - y)\n        total = total + abs(p - y)\n    errors.append(total)\nprint(w, b)",
+      draw(g) {
+        const X = isNums(g.hours) ? g.hours : null, Y = isNums(g.passed) ? g.passed : null;
+        if (!X || !Y) return empty(this.need, 'Make the data: <code>hours</code> and <code>passed</code> (1 for pass, 0 for fail).');
+        const W = 420, H = 230, P = 36, a = axesBox(W, H, P, range(X, 0), [-0.1, 1.1], ['hours', 'chance to pass']);
+        let s = a.s, v = verdict(null, 'Make <code>w</code> and <code>b</code>. Your chance curve appears in blue.');
+        X.forEach((x, i) => { s += dot(a.X(x), a.Y(Y[i]), 7, `fill:${Y[i] ? 'var(--good)' : 'var(--bad)'}`, `${x} hours: ${Y[i] ? 'passed' : 'failed'}`); });
+        if (isNum(g.w) && isNum(g.b)) {
+          const r = range(X, 0), pts = [];
+          for (let q = 0; q <= 80; q++) { const x = r[0] + (r[1] - r[0]) * q / 80; pts.push([a.X(x), a.Y(1 / (1 + Math.exp(-(g.w * x + g.b))))]); }
+          s += line(pts, 'stroke:var(--blue);stroke-width:3');
+          const ok = X.every((x, i) => (1 / (1 + Math.exp(-(g.w * x + g.b))) >= 0.5) === (Y[i] === 1));
+          if (ok && Math.abs(g.w) > 1) { v = verdict(true, `Your model now says pass from about ${f(-g.b / g.w, 1)} hours. It learned that from the data, round after round.`); done('trainloop'); }
+          else v = verdict(null, `w = ${f(g.w, 2)}, b = ${f(g.b, 2)}. Drag the timeline to watch the curve sharpen.`);
+        }
+        return need(g, this.need) + frame(W, H, s) + mini(g.errors, 'Total error each round') + v;
+      },
+    },
+
     overfit: {
       goal: 'Training points xs = [1, 2, 3, 4], ys = [3, 5, 7, 9]. Make memory, a dictionary from each x to its y, and a rule y = w * x + b with w and b. Then try both on new_x = 6',
       need: ['xs', 'ys', 'memory', 'w', 'b', 'new_x'],
@@ -390,6 +463,9 @@
     { id: 'activation', stage: 'Neurons and layers', note: 'ReLU and sigmoid gates' },
     { id: 'matmul', stage: 'Neurons and layers', note: 'A layer is a matrix multiplication' },
     { id: 'network', stage: 'Neurons and layers', note: 'Two hidden neurons feeding one output' },
+    { id: 'softmax', stage: 'Classifying', note: 'Turn scores into chances that add up to 1' },
+    { id: 'crossentropy', stage: 'Classifying', note: 'How surprised the model is by the right answer' },
+    { id: 'trainloop', stage: 'Classifying', note: 'A full training loop for pass or fail' },
   ];
 
   function doneSet() { try { return JSON.parse(localStorage.getItem('ct-ai-done') || '{}'); } catch (e) { return {}; } }

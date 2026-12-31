@@ -589,3 +589,24 @@ a.btn{text-decoration:none}
 .sstage .m-sarr,.sstage .m-sgood{fill:var(--good)}.sstage .m-sbad{fill:var(--bad)}.sstage .m-sblue{fill:var(--blue)}
 .sstage line.sgood{stroke:var(--good);stroke-width:4}
 .sstage .ssq.savg{fill:var(--sun);stroke:var(--ink)}
+.svsel{display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:700}.svsel select{font:inherit;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:3px 6px;max-width:190px}.svsel[hidden]{display:none}.svbtn[aria-pressed=false]{opacity:.75}
+
+/* your own network, drawn from your code */
+.netview{padding:10px 12px;display:grid;gap:8px}.netview[hidden],.viewtabs[hidden],.viewtabs button[hidden]{display:none}
+.nvhead{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.nvhead b{font-size:15px}
+.nvtag{font-size:12px;font-weight:800;padding:2px 10px;border-radius:999px;background:var(--panel2);color:var(--soft)}.nvtag.bad{color:var(--bad)}.nvtag.good{color:var(--good)}
+.nvsvg{width:100%;max-height:min(46vh,420px)}
+.nvsvg .nvw{stroke-linecap:round;opacity:.75;cursor:pointer;transition:stroke-width .35s,opacity .35s}.nvsvg .nvw.pos{stroke:var(--good)}.nvsvg .nvw.neg{stroke:var(--bad)}
+.nvsvg .nvw.moved{opacity:1;animation:nvglow 0.9s ease-out}@keyframes nvglow{0%{filter:drop-shadow(0 0 6px var(--sun))}100%{filter:none}}
+.nvsvg .nvw.nvsel,.nvsvg .nvn.nvsel circle{stroke:var(--sun) !important}
+.nvsvg .nvwt{font:800 11px "JetBrains Mono",monospace;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;pointer-events:none}
+.nvsvg .nvn{cursor:pointer}.nvsvg .nvn circle{fill:var(--panel2);stroke:var(--line);stroke-width:2.5;transition:fill .4s}
+.nvsvg .nvn text{font:800 12px "JetBrains Mono",monospace;fill:var(--soft);pointer-events:none}
+.nvsvg .nvn.in.lit circle{fill:var(--teal);stroke:var(--teal)}.nvsvg .nvn.hid.lit circle{fill:var(--blue);stroke:var(--blue)}.nvsvg .nvn.out.lit circle{fill:var(--coral);stroke:var(--coral)}
+.nvsvg .nvn.lit text{fill:#fff}.nvsvg .nvn.off circle{fill:var(--panel2);stroke-dasharray:4 3}.nvsvg .nvn.off text{fill:var(--soft)}
+.nvsvg .nvb,.nvsvg .nvl{font:700 11px Nunito,sans-serif;fill:var(--soft)}.nvsvg .nvl{font-size:12px}
+.nvtip{font-size:13px;color:var(--soft);min-height:1.4em}
+.nvcurve{display:grid;gap:2px;font-size:12px;color:var(--soft)}.nvcurve b{color:var(--ink);font-size:13px}.nvcurve svg{width:240px;max-width:100%;height:64px}.nvlc{fill:none;stroke:var(--coral);stroke-width:2.5}
+.nvmiss{margin:12px 4px;padding:10px 14px;border-radius:12px;background:var(--panel2);font-size:15px}
+.nvsvg .nvname{font:800 13px Nunito,sans-serif;fill:var(--ink)}.nvsvg .nvbr{stroke:var(--line);stroke-width:2}
+.nvsvg .nvjoin{stroke:var(--sun);stroke-width:3;stroke-dasharray:6 5}.nvsvg .nvmerge{fill:none;stroke:var(--sun);stroke-width:3.5;opacity:.9}
