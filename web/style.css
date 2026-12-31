@@ -610,3 +610,4 @@ a.btn{text-decoration:none}
 .nvmiss{margin:12px 4px;padding:10px 14px;border-radius:12px;background:var(--panel2);font-size:15px}
 .nvsvg .nvname{font:800 13px Nunito,sans-serif;fill:var(--ink)}.nvsvg .nvbr{stroke:var(--line);stroke-width:2}
 .nvsvg .nvjoin{stroke:var(--sun);stroke-width:3;stroke-dasharray:6 5}.nvsvg .nvmerge{fill:none;stroke:var(--sun);stroke-width:3.5;opacity:.9}
+.svhelpb{font-size:13px;font-weight:800}.svhelpb[hidden],.svhelp[hidden]{display:none}.svhelp{padding:10px 14px;border-radius:14px;background:var(--panel);font-size:14px;line-height:1.5}.svhelp ol{margin:6px 0 0;padding-left:20px}

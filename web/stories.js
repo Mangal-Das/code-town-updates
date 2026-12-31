@@ -612,12 +612,18 @@
   const Voice = (() => {
     const ok = typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
     const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } } };
-    const RATES = [['Very slow', 0.65], ['Slow', 0.78], ['Gentle', 0.9], ['Normal', 1]];
+    const RATES = [['Very slow', 0.7], ['Slow', 0.82], ['Gentle', 0.92], ['Normal', 1]];
     const NOVELTY = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|princess|deranged|hysterical|grandma|grandpa|eddy|flo\b|reed|rocko|sandy|shelley/i;
-    const LIKED = /samantha|karen|moira|daniel|serena|tessa|rishi|veena|ava|allison|susan|google uk english|google us english|aria|jenny|sonia|libby|neerja/i;
-    const v = { ok, on: LS.get('ct-voice') !== 'off', rate: +(LS.get('ct-voice-rate') || 0.78), name: LS.get('ct-voice-name') || '', token: 0, RATES };
+    // women's voices on Mac, Windows, Chrome and phones; Indian English ones first, since they sound most familiar here
+    const FEMALE = /\b(isha|veena|neerja|heera|kajal|samantha|ava|allison|susan|zoe|victoria|karen|moira|tessa|serena|kate|fiona|nicky|joelle|martha|catherine|stephanie|aria|jenny|sonia|libby|natasha|clara|emma|michelle|zira|hazel|female)\b/i;
+    const MALE = /\b(alex|daniel|rishi|tom|oliver|aaron|arthur|evan|nathan|gordon|lee|david|mark|george|guy|ryan|prabhat|ravi|james|william|thomas|male)\b/i;
+    const near = r => RATES.map(x => x[1]).reduce((a, b) => (Math.abs(b - r) < Math.abs(a - r) ? b : a));
+    const v = { ok, on: LS.get('ct-voice') !== 'off', rate: near(+(LS.get('ct-voice-rate') || 0.82)), name: LS.get('ct-voice-name') || '', token: 0, RATES };
     v.list = () => ok ? speechSynthesis.getVoices().filter(x => /^en([-_]|$)/i.test(x.lang) && !NOVELTY.test(x.name)) : [];
-    v.score = x => (/premium|enhanced/i.test(x.name) ? 6 : 0) + (/natural|neural/i.test(x.name) ? 5 : 0) + (LIKED.test(x.name) ? 3 : 0) + (x.localService ? 2 : 0) + (/en[-_](gb|us|in|au|ie)/i.test(x.lang) ? 1 : 0);
+    v.natural = x => /premium|enhanced|natural|neural|online/i.test(x.name);
+    v.female = x => FEMALE.test(x.name) && !/\bmale\b/i.test(x.name);
+    v.male = x => MALE.test(x.name) && !v.female(x);
+    v.score = x => (/premium/i.test(x.name) ? 9 : /enhanced|natural|neural|online/i.test(x.name) ? 7 : 0) + (v.female(x) ? 6 : 0) - (v.male(x) ? 8 : 0) + (/en[-_]in/i.test(x.lang) && v.natural(x) ? 3 : /en[-_](gb|us|au|ie|in)/i.test(x.lang) ? 1 : 0) + (/\b(samantha|ava|allison|zoe)\b/i.test(x.name) ? 1 : 0) + (x.localService ? 1 : 0);
     v.pick = () => { const L = v.list(); return L.find(x => x.name === v.name) || L.slice().sort((a, b) => v.score(b) - v.score(a))[0] || null; };
     v.save = () => { LS.set('ct-voice', v.on ? 'on' : 'off'); LS.set('ct-voice-rate', String(v.rate)); LS.set('ct-voice-name', v.name); };
     v.stop = () => { v.token++; if (ok) speechSynthesis.cancel(); };
@@ -636,7 +642,9 @@
         if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'en-GB';
         u.rate = v.rate; u.pitch = 1; u.volume = 1;
         let fired = false;
-        const after = () => { if (fired) return; fired = true; clearTimeout(guard); setTimeout(next, Math.round(520 / v.rate)); };
+        // pause like a person: a little longer after a question, shorter after a short phrase, never exactly the same twice
+        const end = u.text.trim().slice(-1), base = end === '?' ? 720 : end === '!' ? 600 : u.text.length < 40 ? 420 : 560;
+        const after = () => { if (fired) return; fired = true; clearTimeout(guard); setTimeout(next, Math.round((base + Math.random() * 120 - 60) / Math.sqrt(v.rate))); };
         // if the browser never reports the end, move on after a fair guess of the time it needs
         const guard = setTimeout(after, (u.text.length * 85) / v.rate + 2500);
         u.onend = after; u.onerror = after;
@@ -662,8 +670,8 @@
     el.innerHTML = `<div class="story"><div class="sthead"><b>${esc(st.title)}</b><span class="sstep"></span></div>
       <div class="sstage"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(st.title)}"></svg></div>
       <div class="ssay" aria-live="polite"></div>
-      <div class="sctl"><button class="btn" data-s="back" aria-label="Back">◂ Back</button><button class="btn go" data-s="next">Next ▸</button><button class="btn" data-s="auto">▶ Play all</button><button class="btn" data-s="replay">↺ Replay</button><label class="pill sslow"><input type="checkbox" data-s="slow"> Slower</label>${Voice.ok ? `<button class="btn svbtn" data-s="voice" aria-pressed="${Voice.on}">${Voice.on ? '🔊 Voice on' : '🔇 Voice off'}</button><label class="pill svsel">Voice speed <select data-s="rate">${Voice.RATES.map(([t, r]) => `<option value="${r}"${r === Voice.rate ? ' selected' : ''}>${t}</option>`).join('')}</select></label><label class="pill svsel svname">Voice <select data-s="vname"></select></label>` : ''}<span class="sdots">${st.steps.map((_, k) => `<button class="sdotb" data-k="${k}" aria-label="Step ${k + 1}"></button>`).join('')}</span></div>
-      <div class="sturn" hidden><div class="ssliders">${(st.sliders || []).map(sl => `<label class="sslider"><span>${esc(sl.label)} <b data-v="${sl.k}"></b></span><input type="range" min="${sl.min}" max="${sl.max}" step="${sl.step}" data-k="${sl.k}"></label>`).join('')}${id === 'tinymodel' ? '<button class="btn go" data-s="train">Train again</button>' : ''}${id === 'gradient' ? '<button class="btn go" data-s="roll">Roll again</button>' : ''}${id === 'backprop' ? '<button class="btn go" data-s="rounds">Run the rounds</button>' : ''}${id === 'chain' ? '<button class="btn go" data-s="spin">Turn the pedal</button>' : ''}</div><div class="sformula"><div class="tlbl">The formula behind what you just saw</div><div class="sfm">${st.formula}</div></div></div></div>`;
+      <div class="sctl"><button class="btn" data-s="back" aria-label="Back">◂ Back</button><button class="btn go" data-s="next">Next ▸</button><button class="btn" data-s="auto">▶ Play all</button><button class="btn" data-s="replay">↺ Replay</button><label class="pill sslow"><input type="checkbox" data-s="slow"> Slower</label>${Voice.ok ? `<button class="btn svbtn" data-s="voice" aria-pressed="${Voice.on}">${Voice.on ? '🔊 Voice on' : '🔇 Voice off'}</button><label class="pill svsel">Voice speed <select data-s="rate">${Voice.RATES.map(([t, r]) => `<option value="${r}"${r === Voice.rate ? ' selected' : ''}>${t}</option>`).join('')}</select></label><label class="pill svsel svname">Voice <select data-s="vname"></select></label><button class="link svhelpb" data-s="vhelp" hidden>Get a more natural voice</button>` : ''}<span class="sdots">${st.steps.map((_, k) => `<button class="sdotb" data-k="${k}" aria-label="Step ${k + 1}"></button>`).join('')}</span></div>
+      <div class="svhelp" hidden><b>A more natural woman's voice, free from Apple</b><ol><li>Open <b>System Settings</b> on your Mac, then <b>Accessibility</b>.</li><li>Open <b>Spoken Content</b> (on the newest macOS it may be called <b>Read &amp; Speak</b>).</li><li>Next to <b>System voice</b>, click the <b>i</b> or <b>Manage Voices…</b> button.</li><li>Download a woman's voice marked <b>Premium</b> or <b>Enhanced</b>, such as <b>Ava (Premium)</b> or <b>Zoe (Premium)</b> under English (United States), or an Enhanced voice under <b>English (India)</b> if your Mac offers one. Premium sounds the most real.</li><li>When the download finishes, quit Code Town and open it again. It picks the new voice by itself.</li></ol></div><div class="sturn" hidden><div class="ssliders">${(st.sliders || []).map(sl => `<label class="sslider"><span>${esc(sl.label)} <b data-v="${sl.k}"></b></span><input type="range" min="${sl.min}" max="${sl.max}" step="${sl.step}" data-k="${sl.k}"></label>`).join('')}${id === 'tinymodel' ? '<button class="btn go" data-s="train">Train again</button>' : ''}${id === 'gradient' ? '<button class="btn go" data-s="roll">Roll again</button>' : ''}${id === 'backprop' ? '<button class="btn go" data-s="rounds">Run the rounds</button>' : ''}${id === 'chain' ? '<button class="btn go" data-s="spin">Turn the pedal</button>' : ''}</div><div class="sformula"><div class="tlbl">The formula behind what you just saw</div><div class="sfm">${st.formula}</div></div></div></div>`;
     const svg = el.querySelector('svg'), say = el.querySelector('.ssay'), stepLbl = el.querySelector('.sstep'), turn = el.querySelector('.sturn');
     const draw = () => { svg.innerHTML = st.draw(cur); };
     const lerp = (a, b, t) => { const o = {}; for (const k in b) o[k] = (typeof a[k] === 'number' && typeof b[k] === 'number') ? a[k] + (b[k] - a[k]) * t : (t < 0.5 && a[k] !== undefined ? a[k] : b[k]); return o; };
@@ -705,11 +713,12 @@
     el.querySelector('[data-s=slow]').onchange = e => { slow = e.target.checked; };
     if (Voice.ok) {
       const vb = el.querySelector('[data-s=voice]'), rs = el.querySelector('[data-s=rate]'), ns = el.querySelector('[data-s=vname]');
-      const fill = () => { const L = Voice.list(), p = Voice.pick(); ns.innerHTML = L.map(x => `<option value="${esc(x.name)}"${p && x.name === p.name ? ' selected' : ''}>${esc(x.name.replace(/^(Microsoft|Google)\s+/, ''))} (${esc(x.lang)})</option>`).join(''); ns.closest('label').hidden = L.length < 2; };
+      const fill = () => { const L = Voice.list().sort((a, b) => Voice.score(b) - Voice.score(a)), p = Voice.pick(); ns.innerHTML = L.map(x => `<option value="${esc(x.name)}"${p && x.name === p.name ? ' selected' : ''}>${esc(x.name.replace(/^(Microsoft|Google)\s+/, '').replace(/\s*\((Premium|Enhanced)\)/i, ''))}${Voice.natural(x) ? ' ✦ natural' : ''}${Voice.female(x) ? ', woman' : Voice.male(x) ? ', man' : ''} (${esc(x.lang)})</option>`).join(''); ns.closest('label').hidden = L.length < 2; el.querySelector('[data-s=vhelp]').hidden = !!(p && Voice.natural(p)); };
       fill(); speechSynthesis.addEventListener('voiceschanged', fill);
       const sayAgain = () => { if (i >= 0) { const lines = VOICE[id]; Voice.speak(lines && lines[i] ? lines[i] : st.steps[i].say, () => { }); } };
       vb.onclick = () => { Voice.on = !Voice.on; Voice.save(); vb.setAttribute('aria-pressed', Voice.on); vb.textContent = Voice.on ? '🔊 Voice on' : '🔇 Voice off'; if (Voice.on) sayAgain(); else Voice.stop(); };
       rs.onchange = () => { Voice.rate = +rs.value; Voice.save(); if (Voice.on) sayAgain(); };
+      el.querySelector('[data-s=vhelp]').onclick = () => { const h = el.querySelector('.svhelp'); h.hidden = !h.hidden; };
       ns.onchange = () => { Voice.name = ns.value; Voice.save(); if (Voice.on) sayAgain(); };
     }
     el.querySelectorAll('.sdotb').forEach(d => d.onclick = () => { setPlaying(false); cancelAnimationFrame(raf); show(+d.dataset.k, false); });

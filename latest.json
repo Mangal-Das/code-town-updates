@@ -1,5 +1,5 @@
 {
- "version": 13,
+ "version": 14,
  "minAppVersion": "1.1.0",
  "files": [
   {
@@ -76,11 +76,11 @@
   },
   {
    "path": "stories.js",
-   "sha256": "50ff6de09c4e75b119b420fce8015a00aa7a954a530f4f4dc17c8b112c4309ba"
+   "sha256": "7d531c9a9e377372c0d620c65c1cd2c667c7a823d00f5c78507785ccfc17eccb"
   },
   {
    "path": "style.css",
-   "sha256": "98dc92402519865586b31de08d9d911776b7f95d655120498f81018f173df70c"
+   "sha256": "fb086d2049cc35a2b3a9ab13a3798b00dcdb69ec04f503b319ba464e5e8bfc91"
   },
   {
    "path": "teach-numpy.js",
