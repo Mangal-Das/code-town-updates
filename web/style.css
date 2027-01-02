@@ -625,6 +625,6 @@ a.btn{text-decoration:none}
 .sstage .ncode{font:800 17px "JetBrains Mono",monospace;fill:#8a63d2}.sstage .ngood{font:800 15px Nunito,sans-serif;fill:var(--good)}.sstage .nbad{font:800 15px Nunito,sans-serif;fill:var(--bad)}
 .sstage .nbox rect{fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:6 5}.sstage .nbox text{font:800 15px "JetBrains Mono",monospace;fill:var(--ink)}
 .sstage .narrow line{stroke:var(--soft);stroke-width:2.5}.sstage .narrow.hi line{stroke:var(--coral);stroke-width:3.5}.sstage .narrow text{font:700 13px Nunito,sans-serif;fill:var(--soft)}.sstage .narrh{fill:var(--soft)}
-.sstage text{font-variant-ligatures:none}
+.sstage text{font-variant-ligatures:none !important;font-feature-settings:"liga" 0,"calt" 0 !important}
 .sstage .ncell.nlong text:first-of-type{font-size:12.5px}
 .sstage .ndot{fill:var(--blue);stroke:var(--bg);stroke-width:2}.sstage .ndot.hi{fill:var(--sun);stroke:var(--ink)}.sstage .ndot.bad{fill:var(--coral)}.sstage .npoly{fill:none;stroke:var(--coral);stroke-width:3.5;stroke-linejoin:round}.sstage .npoly.blue{stroke:var(--blue)}.sstage .npoly.thin{stroke-width:2;stroke:var(--line)}
