@@ -626,3 +626,4 @@ a.btn{text-decoration:none}
 .sstage .nbox rect{fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:6 5}.sstage .nbox text{font:800 15px "JetBrains Mono",monospace;fill:var(--ink)}
 .sstage .narrow line{stroke:var(--soft);stroke-width:2.5}.sstage .narrow.hi line{stroke:var(--coral);stroke-width:3.5}.sstage .narrow text{font:700 13px Nunito,sans-serif;fill:var(--soft)}.sstage .narrh{fill:var(--soft)}
 .sstage text{font-variant-ligatures:none}
+.sstage .ncell.nlong text:first-of-type{font-size:12.5px}

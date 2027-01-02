@@ -52,7 +52,7 @@
     const X = it.x * U, Y = it.y * U, st = `style="opacity:${op.toFixed(3)}"`;
     if (it.k === 'cell') {
       const w = (it.w || 1) * U - 6, h = (it.h || 1) * U - 6;
-      return `<g class="ncell ${it.tone || ''}" ${st}><rect x="${(X + 3).toFixed(1)}" y="${(Y + 3).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="9"/><text x="${(X + 3 + w / 2).toFixed(1)}" y="${(Y + 3 + h / 2 + 6).toFixed(1)}" text-anchor="middle">${esc(it.v)}</text>${it.tag ? `<text x="${(X + 3 + w / 2).toFixed(1)}" y="${(Y - 4).toFixed(1)}" text-anchor="middle" class="ntag">${esc(it.tag)}</text>` : ''}${it.sub ? `<text x="${(X + 3 + w / 2).toFixed(1)}" y="${(Y + h + 20).toFixed(1)}" text-anchor="middle" class="nsub">${esc(it.sub)}</text>` : ''}</g>`;
+      return `<g class="ncell ${it.tone || ''}${String(it.v).length > 4 && (it.w || 1) < 1.5 ? ' nlong' : ''}" ${st}><rect x="${(X + 3).toFixed(1)}" y="${(Y + 3).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="9"/><text x="${(X + 3 + w / 2).toFixed(1)}" y="${(Y + 3 + h / 2 + 6).toFixed(1)}" text-anchor="middle">${esc(it.v)}</text>${it.tag ? `<text x="${(X + 3 + w / 2).toFixed(1)}" y="${(Y - 4).toFixed(1)}" text-anchor="middle" class="ntag">${esc(it.tag)}</text>` : ''}${it.sub ? `<text x="${(X + 3 + w / 2).toFixed(1)}" y="${(Y + h + 20).toFixed(1)}" text-anchor="middle" class="nsub">${esc(it.sub)}</text>` : ''}</g>`;
     }
     if (it.k === 'bar') {
       const w = U * 0.9, h = it.hu * U, x = X + (U - w) / 2;
@@ -375,4 +375,5 @@
   }
   Stories.NUMPY = NUMPY;
   Stories.mountList = mountList;
+  Stories._ns = { Scene, story, tray };
 })();
