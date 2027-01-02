@@ -1,5 +1,5 @@
 {
- "version": 16,
+ "version": 17,
  "minAppVersion": "1.1.0",
  "files": [
   {
@@ -52,7 +52,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "23aa3dd512b5ab208099f9b7a8a3908e60ec3e5d571ec31154fc43ca9f245f72"
+   "sha256": "6e233f65c2d11075853661dbcbf18444ca8e45faa107e790df0351835a4e0564"
   },
   {
    "path": "interp.js",
@@ -72,11 +72,15 @@
   },
   {
    "path": "numstories.js",
-   "sha256": "22b46e7129be348482cad3eb7185eabcf20f3540e6fa378faa4b7a1084eb9401"
+   "sha256": "c920d07f4f6d26f94cbe5c9a4031ab07305bed60ab75bc8d3230afc157ce2c5b"
   },
   {
    "path": "numstories2.js",
    "sha256": "285b82888cf93fabdf112fedb2a6eb6284e7f8daf07a0c99c695495d08245a22"
+  },
+  {
+   "path": "numstories3.js",
+   "sha256": "0c1027170eeb7b00d8c21009c9bc817b1c2623f2ec625e0a01a640682242ecf2"
   },
   {
    "path": "pyengine.js",
@@ -88,7 +92,7 @@
   },
   {
    "path": "style.css",
-   "sha256": "9148e921d32545a74622928f4a140dbaaad5511d540e5a9a99f8fea33abc7619"
+   "sha256": "c10da7216f5ba7440d1992efbbcd803318f0d16264d06d4f76d7ee14c26fac58"
   },
   {
    "path": "teach-numpy.js",

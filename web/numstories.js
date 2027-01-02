@@ -40,6 +40,8 @@
       let a = it.x, b = it.y, c = it.x + (it.w || 1), d = it.y + (it.h || 1);
       if (it.k === 'bar') { b = it.y - it.hu - 0.7; c = it.x + 1; d = it.y + 0.8; }
       if (it.k === 'text') { const len = String(it.t).length * (it.cls === 'nbig' ? 0.34 : 0.27); a = it.anchor === 'middle' ? it.x - len / 2 : it.anchor === 'end' ? it.x - len : it.x; c = a + len; b = it.y - 0.5; d = it.y + 0.3; }
+      if (it.k === 'poly') { a = Math.min(...it.pts.map(p => p[0])); c = Math.max(...it.pts.map(p => p[0])); b = Math.min(...it.pts.map(p => p[1])); d = Math.max(...it.pts.map(p => p[1])); }
+      if (it.k === 'dot') { a = it.x - 0.3; c = it.x + 0.3; b = it.y - 0.3; d = it.y + 0.3; }
       if (it.k === 'arrow') { a = Math.min(it.x, it.x2); c = Math.max(it.x, it.x2); b = Math.min(it.y, it.y2) - 0.4; d = Math.max(it.y, it.y2) + 0.4; }
       if (it.k === 'cell') { if (it.tag) b -= 0.45; if (it.sub) d += 0.45; }
       x0 = Math.min(x0, a); y0 = Math.min(y0, b); x1 = Math.max(x1, c); y1 = Math.max(y1, d);
@@ -60,6 +62,8 @@
     }
     if (it.k === 'text') return `<text x="${X.toFixed(1)}" y="${Y.toFixed(1)}" text-anchor="${it.anchor || 'start'}" class="${it.cls || 'ntx'}" ${st}>${esc(it.t)}</text>`;
     if (it.k === 'box') return `<g class="nbox ${it.tone || ''}" ${st}><rect x="${(X - 4).toFixed(1)}" y="${(Y - 4).toFixed(1)}" width="${(it.w * U + 8).toFixed(1)}" height="${(it.h * U + 8).toFixed(1)}" rx="12"/>${it.label ? `<text x="${(X - 10).toFixed(1)}" y="${(Y + it.h * U / 2 + 6).toFixed(1)}" text-anchor="end">${esc(it.label)}</text>` : ''}</g>`;
+    if (it.k === 'dot') return `<circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${((it.r || 0.16) * U).toFixed(1)}" class="ndot ${it.tone || ''}" ${st}/>`;
+    if (it.k === 'poly') return `<polyline points="${it.pts.map(([a, b]) => (a * U).toFixed(1) + ',' + (b * U).toFixed(1)).join(' ')}" class="npoly ${it.tone || ''}" ${st}/>`;
     if (it.k === 'arrow') { const x2 = it.x2 * U, y2 = it.y2 * U; return `<g class="narrow ${it.tone || ''}" ${st}><line x1="${X.toFixed(1)}" y1="${Y.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" marker-end="url(#narr)"/>${it.label ? `<text x="${((X + x2) / 2 + (it.lx || 0) * U).toFixed(1)}" y="${((Y + y2) / 2 + (it.ly === undefined ? -0.25 : it.ly) * U).toFixed(1)}" text-anchor="middle">${esc(it.label)}</text>` : ''}</g>`; }
     return '';
   }
@@ -73,7 +77,7 @@
     let s = '';
     ids.forEach(id => {
       const a = A[id], b = B[id];
-      if (a && b) { const it = Object.assign({}, t < 0.5 ? a : b); NUMK.forEach(k => { if (typeof a[k] === 'number' && typeof b[k] === 'number') it[k] = a[k] + (b[k] - a[k]) * t; }); const op = a.op + (b.op - a.op) * t; s += drawItem(it, op); }
+      if (a && b) { const it = Object.assign({}, t < 0.5 ? a : b); NUMK.forEach(k => { if (typeof a[k] === 'number' && typeof b[k] === 'number') it[k] = a[k] + (b[k] - a[k]) * t; }); if (a.pts && b.pts && a.pts.length === b.pts.length) it.pts = a.pts.map((p, i) => [p[0] + (b.pts[i][0] - p[0]) * t, p[1] + (b.pts[i][1] - p[1]) * t]); const op = a.op + (b.op - a.op) * t; s += drawItem(it, op); }
       else if (a) s += drawItem(a, a.op * (1 - t));
       else s += drawItem(b, b.op * t);
     });
