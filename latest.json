@@ -1,10 +1,10 @@
 {
- "version": 21,
+ "version": 22,
  "minAppVersion": "1.1.0",
  "files": [
   {
    "path": "app.js",
-   "sha256": "3ababc9001a7ea69ac05b1bc2a4b652bc307ab411650dfddab3e8ceaf4780f1a"
+   "sha256": "29c5d4e78863ace95b70d3623ae67faef18535efa2ec06a88d20a5c837ade221"
   },
   {
    "path": "codelessons.js",
@@ -52,7 +52,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "8a8e276fbaddb08f8644ac8d1ef6e2b27d159859866a1814cecd4833b8d96e32"
+   "sha256": "69511f0a05004bc32a5ac0a36686b3364d3e2b10f9fac1fea32254abe29bfc97"
   },
   {
    "path": "interp.js",
@@ -60,7 +60,7 @@
   },
   {
    "path": "lab.js",
-   "sha256": "2aea4b2481196898896c124e3fa9a05f95a9d7560c65ad6e0da4989980bad088"
+   "sha256": "66f78f11a93c900332bd64f3d87ba39b6e5d589eb2e16cf05291460eb5e4bd41"
   },
   {
    "path": "lessons.js",
@@ -100,7 +100,27 @@
   },
   {
    "path": "style.css",
-   "sha256": "a27aec555740ab927cead58382b1f4b1a09985b24df35ea93d69b756f1e693fd"
+   "sha256": "612a607f169e12da71aced60a1ea913b57a02c04dd2e9f92a8b143acd39a3c87"
+  },
+  {
+   "path": "swift.js",
+   "sha256": "ea329ddc2c23770254a85438bf7d13dfa193ccda2b9ddb778c31c3139b2fa574"
+  },
+  {
+   "path": "swiftmode.js",
+   "sha256": "610d9f7bd335760afe43336eb96c9451ff9b9d18a0abef57c9abed457c917d77"
+  },
+  {
+   "path": "swiftpages.js",
+   "sha256": "812a16973b265eef8f8ab6053b87da7aa0d6a35a63d686073d96d3e36dfc875b"
+  },
+  {
+   "path": "swiftstories.js",
+   "sha256": "c69d74f48ec8cb6d887c85c61f4001c57397450c26689678645948b444959552"
+  },
+  {
+   "path": "swiftui.js",
+   "sha256": "4894676cbd18546f86ee096d63619c7c4ac2036618bd2561a2e1da14d3cadbc3"
   },
   {
    "path": "teach-numpy.js",
@@ -112,7 +132,7 @@
   },
   {
    "path": "town.js",
-   "sha256": "3b46f4c18f184db617eaf2a459a2d861edea086cd37ace9329249f713dfa137c"
+   "sha256": "49917a91c77702daa14163ccde7d00ecd3546fd721ac7aac1552dc8257412d20"
   },
   {
    "path": "vendor/closebrackets.js",

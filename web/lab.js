@@ -248,13 +248,13 @@
           <button data-m="watch">Watch</button><button data-m="guess">Guess first</button><button data-m="be">Be the computer</button>
         </div>
         <label class="pill" title="The town redraws each time you pause typing"><input type="checkbox" data-a="live"> Live</label>
-        <label class="pill" title="Real CPython, needed for import and NumPy"><input type="checkbox" data-a="real"> Real Python</label>
+        ${opts.lang === 'swift' ? '' : '<label class="pill" title="Real CPython, needed for import and NumPy"><input type="checkbox" data-a="real"> Real Python</label>'}
         ${opts.examples ? `<select aria-label="Example programs" data-a="ex"><option value="">Examples</option>${exOptions}</select>` : ''}
       </div>
       ${opts.goal ? `<div class="goal"><div class="goalrow"><span>${esc(opts.goal)}</span>${opts.example ? `<button class="link" data-a="showex">Show example</button>` : ''}</div>${opts.example ? `<div class="exbox" hidden><pre class="math">${esc(opts.example)}</pre><button class="link" data-a="useex">Put it in the editor</button></div>` : ''}</div>` : ''}
       <div class="labsplit">
-        <div class="editor"><div class="codewrap"><div class="cm-ph">Type Python here</div></div></div>
-        <div class="stagecard" aria-live="polite"><div class="viewtabs" role="group" aria-label="What the right side shows"${opts.picture ? '' : ' hidden'}>${opts.picture ? '<button data-view="pic" class="on">Picture</button>' : ''}<button data-view="town"${opts.picture ? '' : ' class="on"'}>Town</button><button data-view="net" hidden>Network</button></div>${opts.picture ? '<div class="picture"></div>' : ''}<div class="netview" hidden></div><div class="stage"${opts.picture ? ' hidden' : ''}></div></div>
+        <div class="editor"><div class="codewrap"><div class="cm-ph">Type ${opts.lang === 'swift' ? 'Swift' : 'Python'} here</div></div></div>
+        <div class="stagecard" aria-live="polite"><div class="viewtabs" role="group" aria-label="What the right side shows"${opts.picture ? '' : ' hidden'}>${opts.picture ? `<button data-view="pic" class="on">${opts.pictureName || 'Picture'}</button>` : ''}<button data-view="town"${opts.picture ? '' : ' class="on"'}>Town</button><button data-view="net" hidden>Network</button></div>${opts.picture ? '<div class="picture"></div>' : ''}<div class="netview" hidden></div><div class="stage"${opts.picture ? ' hidden' : ''}></div></div>
       </div>
       <div class="timeline"><span class="pos"></span><input type="range" min="0" max="0" value="0" aria-label="Timeline"><span class="score"></span><span class="status"></span></div>
       <div class="missionbox"></div>
@@ -262,9 +262,9 @@
     const $ = s => root.querySelector(s);
     // The code editor (CodeMirror 5, bundled in vendor/): colours, line numbers, auto brackets, auto indent.
     const cm = CodeMirror($('.codewrap'), {
-      value: '', mode: 'python', lineNumbers: true, indentUnit: 4, tabSize: 4, indentWithTabs: false,
+      value: '', mode: opts.lang === 'swift' ? 'swift' : 'python', lineNumbers: true, indentUnit: 4, tabSize: 4, indentWithTabs: false,
       autoCloseBrackets: true, matchBrackets: true, smartIndent: true, electricChars: true,
-      inputStyle: 'contenteditable', spellcheck: false, autocorrect: false, autocapitalize: false, screenReaderLabel: 'Python code',
+      inputStyle: 'contenteditable', spellcheck: false, autocorrect: false, autocapitalize: false, screenReaderLabel: opts.lang === 'swift' ? 'Swift code' : 'Python code',
       extraKeys: {
         Tab: c => { if (c.somethingSelected()) c.indentSelection('add'); else c.replaceSelection('    ', 'end', '+input'); },
         'Shift-Tab': 'indentLess',
@@ -349,7 +349,7 @@
       const { g, local } = globalsAt(step);
       const last = st.i === st.steps.length - 1;
       try {
-        opts.picture.draw(picEl, g, { local, out: (step && step.out) || '', line: step ? step.line : 0, last, error: last ? st.error : null, empty: !ta.value.trim(), lab: api });
+        opts.picture.draw(picEl, g, { local, out: (step && step.out) || '', line: step ? step.line : 0, last, error: last ? st.error : null, empty: !ta.value.trim(), lab: api, res: st.res, code: ta.value });
       } catch (e) { picEl.innerHTML = '<p class="pnote">The picture could not be drawn for this code.</p>'; }
     }
     function setView(v) {
@@ -483,7 +483,7 @@
       if (st.live) reactTyping();
       if (st.live) {
         clearTimeout(liveTimer);
-        const real = st.forceReal || opts.real || /^\s*(import|from)\s/m.test(ta.value);
+        const real = opts.lang !== 'swift' && (st.forceReal || opts.real || /^\s*(import|from)\s/m.test(ta.value));
         status.textContent = '';
         liveTimer = setTimeout(liveRun, real ? 1500 : 450);
       } else status.textContent = 'Code changed. Press Run to see it.';
@@ -561,9 +561,13 @@
     async function compute(_live, override) {
       const code = override !== undefined ? override : ta.value;
       let res = null;
-      const wantReal = st.forceReal || opts.real || /^\s*(import|from)\s/m.test(code);
+      if (opts.lang === 'swift') {
+        res = MiniSwift.run(code, opts.maxSteps ? { maxSteps: opts.maxSteps } : undefined);
+        if (res.unsupported) { note(`The town can't run <code>${esc(res.unsupported)}</code> in Swift yet. Variables, arrays, dictionaries, if, switch, loops, functions, optionals, structs, classes, enums and closures all work.`); return false; }
+      }
+      const wantReal = opts.lang !== 'swift' && (st.forceReal || opts.real || /^\s*(import|from)\s/m.test(code));
       let unsupported = null;
-      if (!wantReal) {
+      if (!wantReal && !res) {
         res = MiniPy.run(code, opts.maxSteps ? { maxSteps: opts.maxSteps } : undefined);
         if (res.unsupported) { unsupported = res.unsupported; res = null; }
       }
@@ -581,10 +585,11 @@
         }
       }
       st.lastCheck = res.check || null;
+      st.res = res;
       st.steps = res.steps.length ? res.steps : [{ line: 0, ev: { kind: 'start' }, frames: [{ name: 'Main', vars: [] }], out: '' }];
       st.error = res.error;
       st.engine = res.engine;
-      st.i = 0; st.tossed = 0; st.townOpts = { robot: null, dolls: /def\s+(\w+)[\s\S]*\1\s*\(/.test(code) && /return/.test(code) };
+      st.i = 0; st.tossed = 0; st.townOpts = { robot: null, lang: opts.lang || 'py', dolls: (opts.lang === 'swift' ? /func\s+(\w+)[\s\S]*\1\s*\(/ : /def\s+(\w+)[\s\S]*\1\s*\(/).test(code) && /return/.test(code) };
       st.dirty = false; st.blank = false;
       range.max = st.steps.length - 1;
       status.textContent = '';
@@ -777,7 +782,7 @@
     const exSel = $('[data-a=ex]');
     if (exSel) exSel.addEventListener('change', () => { const e = EXAMPLES[exSel.value]; if (e) { ta.value = e.code; st.mission = null; showMission(); st.dirty = true; saveCode(); runCode(); } exSel.value = ''; });
     $('[data-a=live]').addEventListener('change', e => { st.live = e.target.checked; if (st.live && st.dirty) liveRun(); });
-    $('[data-a=real]').addEventListener('change', e => { st.forceReal = e.target.checked; st.dirty = true; });
+    if ($('[data-a=real]')) $('[data-a=real]').addEventListener('change', e => { st.forceReal = e.target.checked; st.dirty = true; });
     range.addEventListener('input', () => { stop(); clearPending(); st.i = +range.value; show(false); });
 
     setMode(st.mode);
@@ -787,7 +792,7 @@
     st.live = opts.live;
     const liveBox = $('[data-a=live]'); if (liveBox) liveBox.checked = st.live;
     if (!ta.value.trim()) { st.steps = [startStep()]; st.dirty = false; show(false); const b = stage.querySelector('.b-text'); if (b) b.innerHTML = 'Type code on the left'; }
-    else if (/^\s*(import|from)\s/m.test(ta.value)) {
+    else if (opts.lang !== 'swift' && /^\s*(import|from)\s/m.test(ta.value)) {
       st.steps = [startStep()];
       show(false);
       status.textContent = 'Press Run to load real Python';

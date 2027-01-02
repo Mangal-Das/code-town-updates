@@ -2,8 +2,8 @@
 (function () {
   'use strict';
   const esc = s => Town.esc(s);
-  const G = { start: 'Start here', py: 'Python town', np: 'NumPy course', path: 'Your AI path', ai: 'More AI ideas' };
-  const COL = { start: '#ff5d5d', py: '#0f9488', np: '#c7a05a', path: '#b48cf0', ai: '#2f6fe0' };
+  const G = { start: 'Start here', py: 'Python town', sw: 'Swift town', np: 'NumPy course', path: 'Your AI path', ai: 'More AI ideas' };
+  const COL = { start: '#ff5d5d', py: '#0f9488', sw: '#f05138', np: '#c7a05a', path: '#b48cf0', ai: '#2f6fe0' };
   const NPC = Courses.COURSES.numpy;
 
   const PY = {
@@ -45,6 +45,7 @@
     { id: 'missions', g: 'start', t: 'Missions', s: 'Small jobs you win by writing code' },
     { id: 'errors', g: 'start', t: 'Error creatures', s: 'Every error explained by a character' },
     ...PY_ORDER.map(id => ({ id, g: 'py', t: PY[id][0], s: PY[id][1] })),
+    ...(window.SwiftPages ? SwiftPages.PAGES.map(d => ({ id: d.id, g: 'sw', t: d.t, s: d.s, sw: d })) : []),
     { id: 'npc', g: 'np', t: 'NumPy course', s: 'The official NumPy guide, part by part, with questions to code' },
     ...NPC.units.map((u, i) => ({ id: 'npc-' + u.id, g: 'np', t: `${i + 1}. ${u.title}`, s: `NumPy docs · part ${i + 1} of ${NPC.units.length}`, unit: u })),
     { id: 'numpy', g: 'np', t: 'Egg tray playground', s: 'An egg tray with two axes' },
@@ -140,6 +141,32 @@
     if (ex) ex.onclick = () => { lab.load('', null); ex.hidden = true; };
   }
 
+  // Swift pages: watch the idea, then write Swift yourself. The Swift runs in the page (swift.js).
+  function swPage(p) {
+    const d = p.sw, list = window.Stories && Stories.SWIFT && Stories.SWIFT[p.id];
+    if (p.id === 'sw-errors') return swErrors(p);
+    main.innerHTML = head(p, esc(d.about)) +
+      (list ? '<div class="seg viewseg" role="group" aria-label="Lesson view"><button data-v="watch" class="on">Watch the idea</button><button data-v="code">Code it yourself</button></div>' : '') +
+      `<div id="watch"${list ? '' : ' hidden'}></div><div id="lab"${list ? ' hidden' : ''}></div>`;
+    if (d.tips) main.querySelector('.about').insertAdjacentHTML('beforeend', `<ul class="tight">${d.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`);
+    Lab.createLab(main.querySelector('#lab'), { id: p.id, code: '', lang: 'swift', examples: false, goal: d.goal, example: d.example, mode: 'watch', picture: d.phone && window.SwiftUIPreview ? { draw: SwiftUIPreview.draw } : null, pictureName: 'Phone' });
+    if (!list) return;
+    const player = Stories.mountList(main.querySelector('#watch'), list);
+    main.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
+      main.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('on', x === b));
+      main.querySelector('#watch').hidden = b.dataset.v !== 'watch'; main.querySelector('#lab').hidden = b.dataset.v !== 'code';
+      if (b.dataset.v !== 'watch') player.stop();
+      window.dispatchEvent(new Event('resize'));
+    });
+  }
+  function swErrors(p) {
+    const EX = SwiftPages.ERR_EX;
+    main.innerHTML = head(p, esc(p.sw.about)) +
+      `<div class="critters">${Object.keys(EX).map(k => { const c = Town.SWC[k]; return `<button class="critter" data-wake="${k}">${Town.monster(c.look)}<b>${esc(c.name)}</b></button>`; }).join('')}</div><div id="lab"></div>`;
+    const lab = Lab.createLab(main.querySelector('#lab'), { code: '', lang: 'swift', examples: false });
+    main.querySelectorAll('[data-wake]').forEach(b => b.onclick = () => { lab.load(EX[b.dataset.wake]); main.querySelector('#lab').scrollIntoView({ behavior: 'smooth' }); });
+  }
+
   // AI pages: write it yourself in plain Python, and the picture draws what your code works out.
   // The older slider version stays under Play.
   function aiPage(p) {
@@ -210,6 +237,7 @@
         });
       }
     }
+    else if (p.sw) swPage(p);
     else if (PY[p.id]) pyPage(p);
     else if (CodeLessons.LESSONS[p.id]) aiPage(p);
     else visPage(p);

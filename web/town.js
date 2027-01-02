@@ -99,11 +99,44 @@
     default: { name: 'Mystery Moth', look: { color: '#9aa3c0', mouth: 'wavy', extra: 'q' },
       say: m => esc(m), fix: () => 'Read the line the arrow points to and check each value.' },
   };
+  // Swift errors: keyed by the kind Mini Swift gives each error
+  const L = k => CREATURES[k].look;
+  const SWC = {
+    let: { name: 'Padlock Pam', look: { color: '#3f7fe8', mouth: 'frown', brow: true, extra: 'key' }, say: m => `This box is sealed: ${esc(m)}.`, fix: m => /mutating/.test(m) && /self/.test(m) ? 'A struct method that changes a property needs the word <code>mutating</code> in front: <code>mutating func up() { n += 1 }</code>.' : /parameter/.test(m) ? 'Parameters are constants. Make a var copy inside the function first: <code>var total = total</code>.' : 'Make it with <code>var</code> if it needs to change. Keep <code>let</code> for values that stay the same, like a birthday.' },
+    type: { name: 'Grumpy Mix', look: L('TypeError'), say: m => `These types don't fit: ${esc(m)}.`, fix: () => 'Swift checks every type. Turn a value into the type you need first: <code>String(5)</code>, <code>Int("5")</code> or <code>Double(n)</code>.' },
+    mix: { name: 'Twin Trouble', look: L('TypeError'), say: m => `${esc(m)}. Swift won't mix an Int and a Double, or a number and text, by itself.`, fix: m => /String/.test(m) ? 'Put numbers into text with <code>"\\(n) dice"</code>, or turn them into text with <code>String(n)</code>.' : 'Turn one into the other first: <code>Double(count) * price</code>, or <code>Int(price)</code> to cut off the decimals.' },
+    optional: { name: 'Gift-box Gia', look: { color: '#ffcf3f', shape: 'square', mouth: 'o', extra: 'q' }, say: m => `This value is wrapped in a gift box (an optional), so it might be empty. ${esc(m)}.`, fix: () => 'Open it safely first: <code>if let n = n { ... }</code>, or give a backup value with <code>?? 0</code>. Use <code>!</code> only when you are sure it is not empty.' },
+    nil: { name: 'Empty-box Eddie', look: { color: '#ff5d5d', shape: 'square', mouth: 'o', extra: 'end' }, say: () => 'The app crashed: you forced the gift box open with <code>!</code>, but it was empty (nil).', fix: () => 'Use <code>if let</code> or <code>??</code> instead of <code>!</code>, so an empty box can never crash the app.' },
+    iflet: { name: 'Gift-box Gia', look: { color: '#ffcf3f', shape: 'square', mouth: 'o', extra: 'q' }, say: m => esc(m) + '.', fix: () => 'This value is never empty, so there is nothing to unwrap. Use it directly, or write a plain <code>if</code> check.' },
+    force: { name: 'Gift-box Gia', look: { color: '#ffcf3f', shape: 'square', mouth: 'o', extra: 'q' }, say: m => esc(m) + '.', fix: () => 'Leave out the <code>!</code>: this value is not in a gift box.' },
+    nilassign: { name: 'Empty-box Eddie', look: { color: '#ff5d5d', shape: 'square', mouth: 'o', extra: 'end' }, say: m => esc(m) + '.', fix: () => 'Only an optional can be empty. Add a <code>?</code> to the type: <code>var name: String? = nil</code>.' },
+    index: { name: 'End-of-train Ida', look: L('IndexError'), say: m => `The app crashed: ${esc(m)}.`, fix: () => 'Positions start at 0, so an array of 3 has 0, 1 and 2. The last one is <code>list.count - 1</code>, or use <code>list.last</code>.' },
+    empty: { name: 'End-of-train Ida', look: L('IndexError'), say: m => `The app crashed: ${esc(m)}.`, fix: () => 'Check first with <code>if !list.isEmpty</code>, or use <code>popLast()</code>, which gives nil when the array is empty.' },
+    name: { name: 'Lost Lou', look: L('NameError'), say: m => `${esc(m)}: I looked everywhere and couldn't find it.`, fix: () => 'Make it first with <code>let</code> or <code>var</code>, and check the spelling (capital letters count). Something made inside <code>{ }</code> only lives inside those braces.' },
+    redeclare: { name: 'Lost Lou', look: L('NameError'), say: m => esc(m) + '.', fix: () => 'Each name is made once. To change it later, leave out <code>var</code>: <code>a = 2</code>.' },
+    uninit: { name: 'Lost Lou', look: L('NameError'), say: m => esc(m) + '.', fix: () => 'Give it a value before you use it.' },
+    label: { name: 'Label Lila', look: L('AttributeError'), say: m => `The labels in this call don't match the function: ${esc(m)}.`, fix: () => 'Swift calls use the parameter names as labels, like <code>greet(name: "Asha")</code>. Put <code>_</code> before a parameter to call it without a label.' },
+    return: { name: 'Chute Chad', look: { color: '#8bc34a', shape: 'tall', mouth: 'frown' }, say: m => esc(m) + '.', fix: () => 'A function with <code>-> Int</code> must return an Int on every path. A function without an arrow gives nothing back.' },
+    guard: { name: 'Chute Chad', look: { color: '#8bc34a', shape: 'tall', mouth: 'frown' }, say: m => esc(m) + '.', fix: () => 'End the else part of a guard with <code>return</code> (or break, or continue in a loop).' },
+    switch: { name: 'Switchboard Sam', look: { color: '#2fd1c2', shape: 'square', mouth: 'wavy' }, say: m => `${esc(m)}.`, fix: () => 'Add <code>default:</code> at the end to handle every other value.' },
+    syntax: { name: 'Grammar Gus', look: L('SyntaxError'), say: m => `I can't read this as Swift: ${esc(m)}.`, fix: () => 'Look for a missing <code>{</code> or <code>}</code>, a missing quote mark, or missing <code>( )</code> after a function name.' },
+    zero: { name: 'Zero the Hole', look: L('ZeroDivisionError'), say: () => 'The app crashed: you asked me to share among zero people.', fix: () => 'Check first: <code>if count != 0 { ... }</code>.' },
+    member: { name: 'Toolbox Ty', look: L('AttributeError'), say: m => `${esc(m)}.`, fix: () => 'Check the spelling. Arrays have <code>count</code>, <code>append</code> and <code>first</code>. Strings have <code>count</code> and <code>uppercased()</code>.' },
+    string: { name: 'Bead Bea', look: { color: '#e86ab0', mouth: 'o', extra: 'half' }, say: m => esc(m) + '.', fix: () => 'Use <code>Array(word)[0]</code> for letter 0, or <code>word.first</code>.' },
+    init: { name: 'Cutter Cora', look: { color: '#c7a05a', shape: 'square', mouth: 'frown' }, say: m => esc(m) + '.', fix: () => 'Give every property a starting value, or write <code>init(...)</code> that sets each one with <code>self.name = name</code>.' },
+    range: { name: 'Backwards Bo', look: L('ValueError'), say: m => `The app crashed: ${esc(m)}.`, fix: () => 'A range goes up: <code>1...5</code>. To count down, use <code>stride(from: 5, through: 1, by: -1)</code>.' },
+    key: { name: 'Locksmith Kip', look: L('KeyError'), say: m => esc(m) + '.', fix: () => 'Each key can be in a dictionary only once.' },
+    loop: { name: 'Sleepy Loop', look: L('TooLong'), say: m => esc(m), fix: () => 'In a while loop, change something inside so the check can become false, like <code>n -= 1</code>.' },
+    recursion: { name: 'Endless Doll', look: L('RecursionError'), say: () => 'The app crashed: each doll opened another doll and never reached the tiniest one.', fix: () => 'A function that calls itself needs a stopping case, like <code>if n <= 1 { return 1 }</code>.' },
+    nohere: { name: 'Quiet Kiosk', look: L('NotHere'), say: m => esc(m), fix: () => 'Write the value straight into the code, like <code>let name = "Asha"</code>.' },
+    call: { name: 'Mystery Moth', look: L('default'), say: m => esc(m) + '.', fix: () => 'Only functions and types can be called with ( ).' },
+    default: { name: 'Mystery Moth', look: L('default'), say: m => esc(m), fix: () => 'Read the line the arrow points to and check each value.' },
+  };
   function creatureFor(type) { return CREATURES[type] || (type === 'TabError' ? CREATURES.IndentationError : CREATURES.default); }
 
   function creatureHTML(err) {
-    const c = creatureFor(err.type);
-    return `<div class="creature" role="alert"><button class="x" aria-label="Close" data-close>×</button>${monster(c.look)}<div><h4>${esc(c.name)} says hi</h4><div class="etype">${esc(err.type === 'TooLong' ? 'Stopped: too many steps' : err.type)}${err.line ? ' on line ' + err.line : ''}</div><p>${c.say(err.msg || '')}</p><p class="fix">${c.fix(err.msg || '')}</p></div></div>`;
+    const c = err.kind ? (SWC[err.kind] || SWC.default) : creatureFor(err.type);
+    return `<div class="creature" role="alert"><button class="x" aria-label="Close" data-close>×</button>${monster(c.look)}<div><h4>${esc(c.name)} says hi</h4><div class="etype">${esc(err.kind ? (err.kind === 'loop' ? 'Stopped: too many steps' : err.type === 'Crash' ? 'Crash while running' : 'Swift error') : err.type === 'TooLong' ? 'Stopped: too many steps' : err.type)}${err.line ? ' on line ' + err.line : ''}</div><p>${c.say(err.msg || '')}</p><p class="fix">${c.fix(err.msg || '')}</p></div></div>`;
   }
 
   // ---------- values ----------
@@ -116,28 +149,29 @@
   }
   const isPrim = v => ['int', 'float', 'str', 'bool', 'none', 'range', 'other', 'exc', 'module'].includes(v.t);
 
+  const LBL = (name, v) => `<div class="lbl">${esc(name)}${v.c ? ' ' + SVG.lock : ''}</div>`;
   function varHTML(name, v, key, opts) {
     const k = esc(key);
     if (isPrim(v)) {
       const ask = opts.ask === key;
-      return `<div class="var box" data-k="${k}"><div class="lbl">${esc(name)}</div><div class="slot${ask ? ' ask' : ''}" data-slot="${k}"${ask ? '' : ` data-tip="${esc(name)} = ${esc(v.r)}" data-ty="${v.t === 'none' ? 'None' : v.t}"`}>${ask ? '' : primHTML(v, name)}</div><div class="ty">${v.t === 'none' ? 'None' : v.t}</div></div>`;
+      return `<div class="var box${v.opt || (v.t === 'none' && v.ty) ? ' opt' : ''}" data-k="${k}">${LBL(name, v)}<div class="slot${ask ? ' ask' : ''}" data-slot="${k}"${ask ? '' : ` data-tip="${esc(name)} = ${esc(v.r)}" data-ty="${esc(v.ty || (v.t === 'none' ? 'None' : v.t))}"`}>${ask ? '' : primHTML(v, name)}</div><div class="ty">${esc(v.ty || (v.t === 'none' ? 'None' : v.t))}</div></div>`;
     }
     if (v.t === 'list' || v.t === 'tuple') {
       const cars = v.items.map((x, i) => `<div class="car" data-i="${i}" data-tip="${esc(name)}[${i}] = ${esc(x.r)}" data-ty="${x.t}"><em>${i}</em><span>${esc(x.r)}</span></div>`).join('');
-      return `<div class="var train${v.t === 'tuple' ? ' locked' : ''}" data-k="${k}"><div class="lbl">${esc(name)} ${v.t === 'tuple' ? SVG.lock : ''}</div><div class="rail"><div class="engine">${SVG.engine}</div>${cars || '<span class="empty">&nbsp;empty</span>'}${v.more ? `<span class="empty">+${v.more} more</span>` : ''}</div><div class="ty">${v.t} · ${v.items.length + (v.more || 0)} ${v.t === 'tuple' ? 'locked carriages' : 'carriages'}</div></div>`;
+      return `<div class="var train${v.t === 'tuple' ? ' locked' : ''}" data-k="${k}"><div class="lbl">${esc(name)} ${v.t === 'tuple' || v.c ? SVG.lock : ''}</div><div class="rail"><div class="engine">${SVG.engine}</div>${cars || '<span class="empty">&nbsp;empty</span>'}${v.more ? `<span class="empty">+${v.more} more</span>` : ''}</div><div class="ty">${v.ty ? esc(v.ty) : v.t} · ${v.items.length + (v.more || 0)} ${v.t === 'tuple' || v.c ? 'locked carriages' : 'carriages'}</div></div>`;
     }
     if (v.t === 'dict') {
       const lk = v.items.map(([kk, x], i) => `<div class="locker" data-i="${i}" data-key="${esc(kk.r)}" data-tip="${esc(name)}[${esc(kk.r)}] = ${esc(x.r)}" data-ty="${x.t}"><b class="tag">${esc(kk.r)}</b><span>${esc(x.r)}</span></div>`).join('');
-      return `<div class="var" data-k="${k}"><div class="lbl">${esc(name)}</div><div class="lgrid">${lk || '<span class="empty">no lockers yet</span>'}</div><div class="ty">dict · ${v.items.length} lockers</div></div>`;
+      return `<div class="var" data-k="${k}">${LBL(name, v)}<div class="lgrid">${lk || '<span class="empty">no lockers yet</span>'}</div><div class="ty">${v.ty ? esc(v.ty) : 'dict'} · ${v.items.length} lockers</div></div>`;
     }
     if (v.t === 'set') {
-      return `<div class="var" data-k="${k}"><div class="lbl">${esc(name)}</div><div class="bag">${v.items.map(x => `<span class="marble" data-tip="${esc(x.r)} is in ${esc(name)}" data-ty="${x.t}">${esc(x.r)}</span>`).join('') || '<span class="empty">empty bag</span>'}</div><div class="ty">set · no repeats, no order</div></div>`;
+      return `<div class="var" data-k="${k}">${LBL(name, v)}<div class="bag">${v.items.map(x => `<span class="marble" data-tip="${esc(x.r)} is in ${esc(name)}" data-ty="${x.t}">${esc(x.r)}</span>`).join('') || '<span class="empty">empty bag</span>'}</div><div class="ty">set · no repeats, no order</div></div>`;
     }
-    if (v.t === 'func') return `<div class="var" data-k="${k}"><div class="machine" data-tip="def ${esc(v.name)}(${esc(v.params.join(', '))})" data-ty="function">${SVG.machine}<div><div class="lbl">${esc(name)}</div><code>def ${esc(v.name)}(${esc(v.params.join(', '))})</code></div></div></div>`;
-    if (v.t === 'class') return `<div class="var" data-k="${k}"><div class="cutter" data-tip="class ${esc(v.name)}: ${esc(v.methods.join(', ') || 'no methods')}" data-ty="class">${SVG.cutter}<div><div class="lbl">${esc(name)}</div><code>cookie cutter: ${esc(v.methods.join(', ') || 'no methods')}</code></div></div></div>`;
-    if (v.t === 'obj') return `<div class="var" data-k="${k}"><div class="lbl">${esc(name)}</div><div class="cookie"><b>${esc(v.cls)}</b>${v.attrs.map(([a, x]) => `<div data-tip="${esc(name)}.${esc(a)} = ${esc(x.r)}" data-ty="${x.t}">${esc(a)}: ${esc(x.r)}</div>`).join('') || '<div>plain cookie</div>'}</div><div class="ty">object made by ${esc(v.cls)}</div></div>`;
-    if (v.t === 'nd') return `<div class="var" data-k="${k}"><div class="lbl">${esc(name)}</div>${trayHTML(v)}<div class="ty">ndarray · shape ${esc(v.shape.join(' × '))}</div></div>`;
-    return `<div class="var box" data-k="${k}"><div class="lbl">${esc(name)}</div><div class="slot">${primHTML(v)}</div></div>`;
+    if (v.t === 'func') return `<div class="var" data-k="${k}"><div class="machine" data-tip="def ${esc(v.name)}(${esc(v.params.join(', '))})" data-ty="function">${SVG.machine}<div>${LBL(name, v)}<code>${v.sig ? esc(v.sig) : 'def ' + esc(v.name) + '(' + esc(v.params.join(', ')) + ')'}</code></div></div></div>`;
+    if (v.t === 'class') return `<div class="var" data-k="${k}"><div class="cutter" data-tip="class ${esc(v.name)}: ${esc(v.methods.join(', ') || 'no methods')}" data-ty="class">${SVG.cutter}<div>${LBL(name, v)}<code>${v.kind ? esc(v.kind) + ' · ' : ''}cookie cutter: ${esc(v.methods.join(', ') || 'no methods')}</code></div></div></div>`;
+    if (v.t === 'obj') return `<div class="var" data-k="${k}">${LBL(name, v)}<div class="cookie"><b>${esc(v.cls)}</b>${v.attrs.map(([a, x]) => `<div data-tip="${esc(name)}.${esc(a)} = ${esc(x.r)}" data-ty="${x.t}">${esc(a)}${x.c ? ' ' + SVG.lock : ''}: ${esc(x.r)}</div>`).join('') || '<div>plain cookie</div>'}</div><div class="ty">${v.kind === 'struct' ? 'struct ' + esc(v.cls) + ' · its own copy' : v.kind === 'class' ? 'class ' + esc(v.cls) + ' · shared, #' + v.id : 'object made by ' + esc(v.cls)}</div></div>`;
+    if (v.t === 'nd') return `<div class="var" data-k="${k}">${LBL(name, v)}${trayHTML(v)}<div class="ty">ndarray · shape ${esc(v.shape.join(' × '))}</div></div>`;
+    return `<div class="var box" data-k="${k}">${LBL(name, v)}<div class="slot">${primHTML(v)}</div></div>`;
   }
   function trayHTML(v) {
     const rows = v.shape.length === 1 ? [v.items] : v.items;
@@ -145,6 +179,8 @@
     return `<div class="tray" style="grid-template-columns:repeat(${cols},auto)">${rows.flatMap(r => (Array.isArray(r) ? r : [r]).map(x => `<div class="egg">${esc(x && x.r !== undefined ? x.r : (Array.isArray(x) ? '[..]' : x))}</div>`)).join('')}</div>`;
   }
 
+  let LANG = 'py';
+  const TF = b => LANG === 'swift' ? (b ? 'true' : 'false') : (b ? 'True' : 'False');
   function bannerHTML(step, prev) {
     const ev = step.ev || {};
     const cur = step.frames[step.frames.length - 1];
@@ -155,9 +191,9 @@
       case 'iter': return [SVG.robot, `Turn <b>${ev.index + 1}/${ev.total}</b>: ${(ev.names || []).map(n => `<code>${esc(n)}</code> = <code>${esc(val(n))}</code>`).join(', ')}`];
       case 'loopdone': return [SVG.robot, `Loop done: ${ev.total} turns`];
       case 'branch':
-        if (ev.loop) return [SVG.lap, ev.result ? `Lap <b>${ev.turn}</b>: <code>${esc(ev.text)}</code> is <b>True</b>, so go round` : `<code>${esc(ev.text)}</code> is <b>False</b>, so leave the track after ${ev.turn} lap${ev.turn === 1 ? '' : 's'}`];
-        return [ev.result ? SVG.switchT : SVG.switchF, `<code>${esc(ev.text)}</code> is <b>${ev.result ? 'True' : 'False'}</b>`];
-      case 'else': return [SVG.switchF, 'All False, so <b>else</b> runs'];
+        if (ev.loop) return [SVG.lap, ev.result ? `Lap <b>${ev.turn}</b>: <code>${esc(ev.text)}</code> is <b>${TF(true)}</b>, so go round` : `<code>${esc(ev.text)}</code> is <b>${TF(false)}</b>, so leave the track after ${ev.turn} lap${ev.turn === 1 ? '' : 's'}`];
+        return [ev.result ? SVG.switchT : SVG.switchF, LANG === 'swift' && /^case\b/.test(ev.text) ? `<code>${esc(ev.text)}</code> ${ev.result ? '<b>matches</b>' : 'does not match'}` : `<code>${esc(ev.text)}</code> is <b>${TF(ev.result)}</b>`];
+      case 'else': return [SVG.switchF, LANG === 'swift' ? 'Nothing matched, so <b>else</b> or <b>default</b> runs' : 'All False, so <b>else</b> runs'];
       case 'call': return [SVG.machine, `<b>${esc(ev.name)}</b> starts${cur && cur.args ? ' with <code>' + esc(cur.args) + '</code>' : ''}${cur && cur.doll > 1 ? ` · doll ${cur.doll}` : ''}`];
       case 'return': return [SVG.chute, `<b>${esc(ev.name)}</b> returns <code>${esc(ev.value)}</code>`];
       case 'print': { const t = step.out.slice(prev ? prev.out.length : 0).trimEnd(); return [SVG.print, `Printed <code>${esc(t.length > 60 ? t.slice(0, 57) + '...' : t)}</code>`]; }
@@ -183,6 +219,7 @@
   // ---------- render ----------
   function render(el, step, prev, opts) {
     opts = opts || {};
+    LANG = opts.lang || 'py';
     const animate = opts.animate !== false && prev;
     const banner = opts.ask ? [SVG.robot, 'Drag the right value into the empty box'] : bannerHTML(step, prev);
     const frames = step.frames.map((f, i) => frameHTML(f, i, step.frames.length, opts)).reverse().join('');
@@ -297,5 +334,5 @@
     opts.robot = { src: ev.src, x };
   }
 
-  window.Town = { render, SVG, monster, CREATURES, creatureFor, creatureHTML, esc, isPrim, primHTML, varHTML, trayHTML };
+  window.Town = { render, SVG, monster, CREATURES, SWC, creatureFor, creatureHTML, esc, isPrim, primHTML, varHTML, trayHTML };
 })();
