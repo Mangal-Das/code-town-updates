@@ -1,10 +1,10 @@
 {
- "version": 18,
+ "version": 19,
  "minAppVersion": "1.1.0",
  "files": [
   {
    "path": "app.js",
-   "sha256": "c4be4ab7fe73ea280e5879733fd433beb91b506ae12e93623d4648a80789fd3f"
+   "sha256": "3ababc9001a7ea69ac05b1bc2a4b652bc307ab411650dfddab3e8ceaf4780f1a"
   },
   {
    "path": "codelessons.js",
@@ -96,7 +96,7 @@
   },
   {
    "path": "style.css",
-   "sha256": "5ca5851e974124da53469c74d33438553de5df6d4a18a40ea98de35924c5ca4c"
+   "sha256": "a27aec555740ab927cead58382b1f4b1a09985b24df35ea93d69b756f1e693fd"
   },
   {
    "path": "teach-numpy.js",

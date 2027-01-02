@@ -226,4 +226,17 @@
   window.addEventListener('hashchange', route);
   document.querySelector('.top h1').insertAdjacentHTML('afterbegin', Town.SVG.logo);
   route();
+  // In the Mac app: if a newer version is waiting online, say how to get it (the app updates when it starts).
+  async function checkNewer() {
+    if (location.protocol !== 'app:') return;
+    try {
+      const mine = (await (await fetch('version.json', { cache: 'no-store' })).json()).version;
+      const info = await (await fetch('https://raw.githubusercontent.com/Mangal-Das/code-town-updates/main/latest.json?t=' + Date.now(), { cache: 'no-store' })).json();
+      if (!(info && info.version > mine) || document.querySelector('.newver')) return;
+      document.body.insertAdjacentHTML('beforeend', `<div class="newver" role="status"><span>New lessons are ready. Quit Code Town with <b>⌘ Q</b> (closing the window is not enough), then open it again to get them.</span><button class="link" aria-label="Hide this message">Hide</button></div>`);
+      document.querySelector('.newver button').onclick = e => e.target.closest('.newver').remove();
+    } catch (e) { /* offline: nothing to say */ }
+  }
+  checkNewer();
+  setInterval(checkNewer, 30 * 60 * 1000);
 })();

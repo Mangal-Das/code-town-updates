@@ -628,3 +628,4 @@ a.btn{text-decoration:none}
 .sstage text{font-variant-ligatures:none !important;font-feature-settings:"liga" 0,"calt" 0 !important}
 .sstage .ncell.nlong text:first-of-type{font-size:12.5px}
 .sstage .ndot{fill:var(--blue);stroke:var(--bg);stroke-width:2}.sstage .ndot.hi{fill:var(--sun);stroke:var(--ink)}.sstage .ndot.bad{fill:var(--coral)}.sstage .npoly{fill:none;stroke:var(--coral);stroke-width:3.5;stroke-linejoin:round}.sstage .npoly.blue{stroke:var(--blue)}.sstage .npoly.thin{stroke-width:2;stroke:var(--line)}
+.newver{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;display:flex;gap:14px;align-items:center;max-width:min(92vw,640px);padding:12px 18px;border-radius:16px;background:var(--ink);color:var(--bg);box-shadow:0 8px 30px rgba(0,0,0,.25);font-size:15px;line-height:1.4}.newver .link{color:var(--bg);font-weight:800}
