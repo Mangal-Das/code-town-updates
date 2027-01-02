@@ -1,5 +1,5 @@
 {
- "version": 19,
+ "version": 20,
  "minAppVersion": "1.1.0",
  "files": [
   {
@@ -52,7 +52,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "7cab262492652af8b3eaa59bda33b7b7320bb2dffeabc9d177a4e050960c8d22"
+   "sha256": "8a8e276fbaddb08f8644ac8d1ef6e2b27d159859866a1814cecd4833b8d96e32"
   },
   {
    "path": "interp.js",
@@ -85,6 +85,10 @@
   {
    "path": "numstories4.js",
    "sha256": "35d9570d110f4e011e895cf0c75d4b612664edf6eb0c2e95e53be2e93f387a59"
+  },
+  {
+   "path": "numstories5.js",
+   "sha256": "7232c08b8a65daeb13b10af9326ef4fd7593a1d4d00f3632af8d6d84313f7f4d"
   },
   {
    "path": "pyengine.js",
