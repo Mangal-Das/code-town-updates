@@ -301,69 +301,80 @@
     const [a, b, c] = shape.length === 3 ? shape : shape.length === 2 ? [1, ...shape] : [1, 1, shape[0]];
     for (let k = 0; k < a; k++) for (let r = 0; r < b; r++) for (let q = 0; q < c; q++) S.put(`${pre}${k}_${r}_${q}`, { k: 'cell', x: x0 + q * 1.1 + k * 0.55, y: y0 + r * 1.1 + k * (b * 1.1 + 0.5), v: o.v ? o.v(k, r, q) : '0', tone: o.tone ? o.tone(k, r, q) : ['teal', 'blue', 'hi'][k % 3] });
   }
-  (() => {
-    const S = Scene();
-    tray(S, 'a', [4], 0, 1, { tone: () => 'teal' });
-    S.arrow('d0', 0, 2.5, 4.4, 2.5, { label: 'one direction' }).code('lc', 'a.ndim  →  1', 0, 3.6);
-    S.snap('ndim counts the directions an array spreads in. A single row spreads one way: ndim is 1.', "n dim counts the directions an array spreads in. A single row spreads in just one direction, left to right. So n dim is one.");
-    S.del('a*', 'd0');
-    tray(S, 'a', [2, 3], 0, 1, { tone: () => 'teal' });
-    S.arrow('d0', -0.4, 1, -0.4, 3.2, { label: 'down', lx: -0.7, ly: 0 }).arrow('d1', 0, 3.6, 3.3, 3.6, { label: 'across', ly: 0.55 }).put('lc', { y: 4.8, t: 'a.ndim  →  2' });
-    S.snap('An egg tray spreads down and across: two directions, so ndim is 2.', "An egg tray spreads down, and across. Two directions. So n dim is two.");
-    S.del('a*', 'd0', 'd1');
-    tray(S, 'a', [2, 3, 4], 0, 1);
-    S.arrow('d2', 0.55, 8.6, 4.95, 8.6, { label: 'across' }).arrow('d1', -0.4, 1, -0.4, 4.3, { label: 'down', lx: -0.7, ly: 0 }).arrow('d0', 5.6, 1, 6.1, 5.2, { label: 'tray to tray', lx: 1.2, ly: 0 }).put('lc', { y: 9.7, t: 'boxes.ndim  →  3' });
-    S.snap('Two trays, one behind the other, spread in three directions: ndim is 3.', "Now stack two trays. One tray to the next, down, and across. Three directions. So n dim is three.");
-    S.snap('Your turn. Drag the slider, then try it below.', "Your turn. Drag the slider, then try it below.");
-    story('np-ndim', 'How many directions? a.ndim', S, '<code>a.ndim</code> is the number of directions (axes) the array spreads in: 1 for a row, 2 for a grid, 3 for a stack of grids.');
+  // Part 6, rebuilt Jan 2 after "hard to picture": a school built one direction at a time.
+  // one student -> students side by side on a bench -> benches in a classroom -> classrooms side by side
+  const P6 = (() => {
+    const RX = 6.2, X = (k, q) => k * RX + q * 1.1, Y = r => 2 + r * 1.1;
+    const seats = (S, nk, nb, ns, o) => { o = o || {}; for (let k = 0; k < nk; k++) for (let r = 0; r < nb; r++) for (let q = 0; q < ns; q++) S.put(`s${k}_${r}_${q}`, { k: 'cell', x: X(k, q), y: Y(r), v: o.v ? o.v(k, r, q) : '', tone: o.tone ? o.tone(k, r, q) : 'teal' }); return S; };
+    const seatCount = (S, n, op) => { for (let q = 0; q < 4; q++) S.text('cs' + q, String(q + 1), X(0, q) + 0.5, Y(0) - 0.2, { cls: 'nsmall', anchor: 'middle', op: q < n ? (op === undefined ? 1 : op) : 0 }); return S; };
+    const benchCount = (S, n) => { for (let r = 0; r < 3; r++) S.text('cb' + r, String(r + 1), -0.2, Y(r) + 0.62, { cls: 'nsmall', anchor: 'end', op: r < n ? 1 : 0 }); return S; };
+    const seatArrow = (S, nb, label, tone) => S.arrow('as', 0, Y(nb) + 0.25, 4.4, Y(nb) + 0.25, { label, ly: 0.55, tone: tone || '' });
+    const benchArrow = (S, nb, label, tone) => S.arrow('ab', -0.9, Y(0), -0.9, Y(nb) - 0.1, { label, lx: -1.25, ly: 0, tone: tone || '' });
+    const roomArrow = (S, label, tone) => S.arrow('ar', 0, 0.55, X(1, 3) + 1, 0.55, { label, tone: tone || '' });
+    const rooms = (S, nk) => { for (let k = 0; k < 2; k++) { S.box('rb' + k, X(k, 0), Y(0), 4.4, 3.3, { op: k < nk ? 1 : 0 }); S.text('rl' + k, 'classroom ' + (k + 1), X(k, 0) + 2.2, Y(0) - 0.75, { cls: 'nsmall', anchor: 'middle', op: k < nk ? 1 : 0 }); } return S; };
+    const read = (S, a, b) => { S.text('padl', '', -3.9, 7.2, { op: 0 }); S.code('r1', a, 0, 7.2); S.code('r2', b || '', 0, 7.9); return S; };
+    return { X, Y, seats, seatCount, benchCount, seatArrow, benchArrow, roomArrow, rooms, read };
   })();
-  (() => {
-    const S = Scene();
-    tray(S, 'a', [2, 3, 4], 0, 1, { tone: (k) => ['teal', 'blue'][k] });
-    S.code('lc', 'boxes = np.zeros((2, 3, 4))', 0, 9.8);
-    S.snap('boxes holds 2 trays, each with 3 rows of 4 cells.', "Here's an array called boxes. Two trays. Each tray has three rows. Each row has four cells.");
-    S.arrow('d0', 5.6, 1, 6.1, 5.2, { label: '2 trays', lx: 1.1, ly: 0, tone: 'hi' }).put('lc', { t: 'shape[0] = 2' });
-    S.snap('Along the first direction there are 2 trays.', "Count along the first direction, tray to tray. There are two.");
-    S.arrow('d1', -0.4, 1, -0.4, 4.3, { label: '3 rows', lx: -0.8, ly: 0, tone: 'hi' }).put('lc', { t: 'shape[0] = 2, shape[1] = 3' });
-    S.snap('Along the second direction there are 3 rows.', "Along the second direction, down each tray. Three rows.");
-    S.arrow('d2', 0.55, 8.6, 4.95, 8.6, { label: '4 cells', tone: 'hi' }).put('lc', { t: 'boxes.shape  →  (2, 3, 4)' });
-    S.snap('Along the last direction there are 4 cells. So boxes.shape is (2, 3, 4).', "And along the last direction, across each row, four cells. So the shape of boxes is two, three, four. One number for each direction.");
-    S.put('lc', { t: 'shape[-1]  →  4   (the last one)' });
-    S.snap('shape is a tuple, so shape[0] is 2 and shape[-1], the last one, is 4.', "The shape is a tuple. So shape of zero is two, and shape of minus one, the last one, is four.");
-    S.snap('Your turn. Drag the slider, then try it below.', "Your turn. Drag the slider, then try it below.");
-    story('np-shape', 'How long along each direction? a.shape', S, '<code>a.shape</code> is a tuple with the length along each direction. <code>len(a.shape) == a.ndim</code>.');
-  })();
-  (() => {
-    const S = Scene();
-    tray(S, 'a', [2, 3, 4], 0, 1, { tone: () => '' });
-    S.code('lc', 'boxes.size', 0, 9.8);
-    S.snap('size counts every cell in the whole array.', "Size counts every single cell in the whole array.");
-    let n = 0;
-    const counted = [];
-    for (let k = 0; k < 2; k++) {
-      for (let r = 0; r < 3; r++) for (let q = 0; q < 4; q++) { n++; S.put(`a${k}_${r}_${q}`, { v: String(n), tone: k ? 'blue' : 'teal' }); }
-      counted.push(n);
-      S.put('lc', { t: k ? 'boxes.size  →  24' : 'first tray: 12 cells' });
-      S.snap(k ? 'The second tray brings it to 24.' : 'Count the first tray: 12 cells.', k ? "The second tray brings it to twenty four." : "Count the first tray. Twelve cells.");
+  const p6turn = S => S.snap('Your turn. Drag the slider to build it again, then try it below.', "Your turn. Drag the slider to build it again, slowly, then try it yourself below.");
+  // the same build for ndim and shape; `mode` picks what the readout says
+  function p6build(S, mode) {
+    const P = P6, sh = mode === 'shape';
+    P.seats(S, 1, 1, 1); P.read(S, sh ? 'shape  →  ()' : 'ndim  →  0', sh ? 'no direction to count along' : 'no directions yet');
+    S.snap('Start with one student on one seat. That is a single value.', "Let's start small. One student, on one seat. That's a single value. There's no direction to walk along yet.");
+    P.seats(S, 1, 1, 4); P.seatCount(S, 4); P.seatArrow(S, 1, 'along the bench');
+    P.read(S, sh ? 'shape  →  (4,)' : 'ndim  →  1', sh ? 'count along the bench: 4' : '1 direction: along the bench');
+    S.snap(sh ? 'Seat students side by side on a bench. Count along the bench: 4. So the shape is (4,).' : 'Now students sit side by side on a bench. You can walk in one direction, along the bench. ndim is 1.',
+      sh ? "Now sit four students side by side, on one bench. Count along the bench. One, two, three, four. So the shape is four. Written as four, comma, inside brackets." : "Now students sit side by side on a bench. You can walk in one direction, along the bench. So n dim is one.");
+    P.seats(S, 1, 2, 4); P.benchCount(S, 2); P.seatArrow(S, 2, 'along the bench'); P.benchArrow(S, 2, 'bench to bench');
+    P.read(S, sh ? 'shape  →  (2, 4)' : 'ndim  →  2', sh ? 'new direction goes first: 2 benches, 4 seats' : '2 directions: bench to bench, along the bench');
+    S.snap(sh ? 'Add a second bench behind it. A new direction: bench to bench. It goes at the front: (2, 4).' : 'Put a second bench behind it. Now there is a second direction: from one bench to the next. ndim is 2.',
+      sh ? "Put a second bench behind the first. Now there's a new direction, from bench to bench. Count it. Two. The new direction goes at the front of the shape. Two, four." : "Put a second bench behind the first. Now there's a second direction, from one bench to the next. So n dim is two.");
+    P.seats(S, 1, 3, 4); P.benchCount(S, 3); P.seatArrow(S, 3, 'along the bench'); P.benchArrow(S, 3, 'bench to bench'); P.rooms(S, 1);
+    P.read(S, sh ? 'shape  →  (3, 4)' : 'ndim  →  2', sh ? '3 benches, 4 seats on each' : 'still 2 directions, just a longer one');
+    S.snap(sh ? 'A third bench makes one classroom: 3 benches of 4 seats. shape is (3, 4).' : 'A third bench makes a classroom. It is bigger, but still only 2 directions: ndim stays 2.',
+      sh ? "Add a third bench. That's one classroom. Three benches, with four seats on each. So the shape is three, four." : "Add a third bench, and it's a whole classroom. It's bigger, but you can still only walk in two directions. So n dim stays two. More benches don't add directions.");
+    P.seats(S, 2, 3, 4, { tone: k => ['teal', 'blue'][k] }); P.rooms(S, 2); P.roomArrow(S, 'classroom to classroom');
+    P.read(S, sh ? 'shape  →  (2, 3, 4)' : 'ndim  →  3', sh ? '2 classrooms, 3 benches, 4 seats' : '3 directions: rooms, benches, seats');
+    S.snap(sh ? 'A second classroom next door adds a new direction at the front: (2, 3, 4).' : 'Add a second classroom next door. Now there are 3 directions: room to room, bench to bench, along the bench. ndim is 3.',
+      sh ? "Now build a second classroom, next door. A new direction again, classroom to classroom. Count it. Two. It goes at the front. So the shape is two, three, four." : "Now build a second classroom next door. That's a third direction. Classroom to classroom, bench to bench, and along the bench. So n dim is three.");
+    if (sh) {
+      P.roomArrow(S, 'axis 0: 2 classrooms', 'hi'); P.benchArrow(S, 3, 'axis 1: 3', 'hi'); P.seatArrow(S, 3, 'axis 2: 4 seats', 'hi');
+      P.read(S, 'school.shape  →  (2, 3, 4)', 'read it off the picture, biggest direction first');
+      S.snap('Read the shape straight off the picture: classrooms, then benches, then seats. Each number is a count along one direction.', "So read the shape straight off the picture. How many classrooms? Two. How many benches in each? Three. How many seats on each bench? Four. Two, three, four. Each number is just a count, along one direction.");
+    } else {
+      P.read(S, 'ndim  →  3', 'ndim = how many numbers in the shape (2, 3, 4)');
+      S.snap('ndim is just how many numbers are in the shape: (2, 3, 4) has three.', "So n dim is simply how many numbers the shape has. Two, three, four. That's three numbers. N dim is three.");
     }
-    S.put('lc', { t: 'size = 2 × 3 × 4 = 24' });
-    S.snap('No need to count: size is the shape numbers multiplied, 2 × 3 × 4 = 24.', "You don't need to count. Size is just the shape numbers multiplied together. Two times three times four. Twenty four.");
-    S.snap('Your turn. Drag the slider, then try it below.', "Your turn. Drag the slider, then try it below.");
-    story('np-size', 'How many cells in all? a.size', S, '<code>a.size</code> = the numbers in <code>a.shape</code> multiplied together: the total count of values.');
+  }
+  (() => { const S = Scene(); p6build(S, 'ndim'); p6turn(S); story('np-ndim', 'How many directions? a.ndim', S, '<code>a.ndim</code> is how many directions (axes) the array spreads in: 0 for one value, 1 for a bench, 2 for a classroom, 3 for classrooms side by side. It equals <code>len(a.shape)</code>.'); })();
+  (() => { const S = Scene(); p6build(S, 'shape'); p6turn(S); story('np-shape', 'Count along each direction: a.shape', S, '<code>a.shape</code> is a tuple with one count per direction, the newest (outermost) direction first: 2 classrooms, 3 benches, 4 seats gives <code>(2, 3, 4)</code>.'); })();
+  (() => {
+    const S = Scene(), P = P6;
+    P.seats(S, 2, 3, 4, { tone: () => '' }); P.rooms(S, 2); P.read(S, 'school.size', 'how many students in the whole school?');
+    S.snap('Here is the whole school: 2 classrooms, 3 benches each, 4 seats on each bench. size asks: how many students in all?', "Here's the whole school. Two classrooms, three benches in each, four seats on each bench. Size asks one question. How many students are there, in all?");
+    let n = 0; const num = (k, r, q) => { n++; S.put(`s${k}_${r}_${q}`, { v: String(n), tone: k ? 'blue' : 'teal' }); };
+    for (let q = 0; q < 4; q++) num(0, 0, q); P.read(S, 'first bench: 4 students');
+    S.snap('Count the first bench: 4.', "Count the first bench. One, two, three, four.");
+    for (let r = 1; r < 3; r++) for (let q = 0; q < 4; q++) num(0, r, q); P.read(S, 'first classroom: 3 benches × 4 = 12');
+    S.snap('Keep counting through the classroom: 12. That is 3 benches of 4.', "Keep counting, through the whole classroom. Twelve. That's three benches, of four.");
+    for (let r = 0; r < 3; r++) for (let q = 0; q < 4; q++) num(1, r, q); P.read(S, 'school.size  →  24');
+    S.snap('Now the second classroom: 24 students in all. That is size.', "Now count the second classroom too. Twenty four students, in all. That's the size.");
+    P.read(S, 'size = 2 × 3 × 4 = 24', 'multiply the numbers in the shape');
+    S.snap('You never need to count: multiply the shape numbers. 2 × 3 × 4 = 24.', "You never actually need to count. Just multiply the numbers in the shape. Two times three, times four. Twenty four.");
+    p6turn(S); story('np-size', 'Count every student: a.size', S, '<code>a.size</code> counts every value in the array. It equals the numbers in <code>a.shape</code> multiplied: <code>2 × 3 × 4 = 24</code>.');
   })();
   (() => {
-    const S = Scene();
-    tray(S, 'a', [2, 3, 4], 0, 1, { tone: (k) => ['teal', 'blue'][k] });
-    S.code('lc', 'len(boxes)', 0, 9.8);
-    S.snap('len() is plain Python. It only counts along the first direction.', "len is plain Python. On an array, it only counts along the first direction.");
-    S.arrow('d0', 5.6, 1, 6.1, 5.2, { label: '2', lx: 0.6, ly: 0, tone: 'hi' }).put('lc', { t: 'len(boxes)  →  2   (not 24)' });
-    S.snap('For boxes that is 2 trays, not 24 cells.', "For boxes, that's two trays. Not twenty four cells. If you want every cell, use size.");
-    S.del('a*', 'd0');
-    tray(S, 'a', [2, 3], 0, 1, { tone: () => 'teal' });
-    S.arrow('d0', -0.4, 1, -0.4, 3.2, { label: '2 rows', lx: -0.8, ly: 0, tone: 'hi' }).put('lc', { y: 4.6, t: 'len(grid)  →  2 (rows)' });
-    S.snap('For a grid, len gives the number of rows.', "For a grid, len gives you the number of rows.");
-    S.snap('Your turn. Drag the slider, then try it below.', "Your turn. Drag the slider, then try it below.");
-    story('np-len', 'Only the first direction: len(a)', S, '<code>len(a)</code> = <code>a.shape[0]</code>: the length along the first direction only.');
+    const S = Scene(), P = P6;
+    const shp = (vals, hi) => { [0, 1, 2].forEach(i => S.put('sh' + i, { k: 'cell', x: 2.2 + i * 1.1, y: 5.6, v: vals[i] === undefined ? '' : String(vals[i]), tone: i === hi ? 'hi' : 'ghost', op: vals[i] === undefined ? 0 : 1 })); S.text('shl', 'shape:', 2, 6.25, { cls: 'nsmall', anchor: 'end' }); };
+    P.seats(S, 2, 3, 4, { tone: k => ['teal', 'blue'][k] }); P.rooms(S, 2); shp([2, 3, 4]); P.read(S, 'len(school)');
+    S.snap('len() is plain Python. It only looks at the first number of the shape.', "Len is plain Python. On an array, it only looks at the first number in the shape.");
+    shp([2, 3, 4], 0); P.roomArrow(S, '2 classrooms', 'hi'); P.read(S, 'len(school)  →  2', 'not 24: only the first direction');
+    S.snap('For the school, that is 2 classrooms, not 24 students.', "For the whole school, that's two. Two classrooms. Not twenty four students. If you want every student, use size.");
+    S.del('s1_*', 'ar'); P.rooms(S, 1); shp([3, 4], 0); P.benchArrow(S, 3, '3 benches', 'hi'); P.read(S, 'len(classroom)  →  3', 'the first number is now benches');
+    S.snap('For one classroom, the shape is (3, 4), so len gives 3 benches.', "For just one classroom, the shape is three, four. So len gives three. Three benches.");
+    S.del('s0_1_*', 's0_2_*', 'ab', 'rb0', 'rl0'); shp([4], 0); P.seatArrow(S, 1, '4 seats', 'hi'); P.read(S, 'len(bench)  →  4', 'len(a) is always a.shape[0]');
+    S.snap('For one bench, the shape is (4,), so len gives 4. len is always shape[0].', "And for one bench, the shape is just four. So len gives four. Len is always the first number of the shape. Shape of zero.");
+    p6turn(S); story('np-len', 'Only the first number: len(a)', S, '<code>len(a)</code> is <code>a.shape[0]</code>: the count along the first direction only. Use <code>a.size</code> to count everything.');
   })();
   NUMPY.shape = [['np-ndim', 'a.ndim'], ['np-shape', 'a.shape'], ['np-size', 'a.size'], ['np-len', 'len(a)']];
 

@@ -1,5 +1,5 @@
 {
- "version": 20,
+ "version": 21,
  "minAppVersion": "1.1.0",
  "files": [
   {
@@ -72,7 +72,7 @@
   },
   {
    "path": "numstories.js",
-   "sha256": "2da5533a2007b2ddd0e3cff80ac588affd77dcebd9cb7bfd1d21034655b2650c"
+   "sha256": "d18bbac3a78a7ad8929a8aaac7bbc075b88dd62201b597c3baa0182926993394"
   },
   {
    "path": "numstories2.js",
