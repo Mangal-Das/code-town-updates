@@ -195,8 +195,20 @@
     where.textContent = p.id === 'home' ? '' : p.t;
     if (pages[p.id]) pages[p.id](p);
     else if (p.unit) {
-      main.innerHTML = head(p, 'Read the explanation, then answer the questions by writing code. The data is already set up for you. Press Check my code when you are ready. A hint appears after a wrong try.');
-      Courses.unitPage(main, NPC, p.unit, (el, prelude, top) => Lab.createLab(el, { id: p.id, code: '', examples: false, real: true, prelude, top }));
+      const list = window.Stories && Stories.NUMPY && Stories.NUMPY[p.unit.id];
+      main.innerHTML = head(p, (list ? 'Watch the idea first: each function on this page has its own animated story with a voice. Then switch to Learn and practise to read every function, try the examples and answer the questions. ' : '') + 'Read the explanation, then answer the questions by writing code. The data is already set up for you. Press Check my code when you are ready. A hint appears after a wrong try.') +
+        (list ? '<div class="seg viewseg" role="group" aria-label="Lesson view"><button data-v="watch" class="on">Watch the idea</button><button data-v="learn">Learn and practise</button></div><div id="watch"></div><div id="learn" hidden></div>' : '');
+      const learnEl = list ? main.querySelector('#learn') : main;
+      Courses.unitPage(learnEl, NPC, p.unit, (el, prelude, top) => Lab.createLab(el, { id: p.id, code: '', examples: false, real: true, prelude, top }));
+      if (list) {
+        const player = Stories.mountList(main.querySelector('#watch'), list);
+        main.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
+          main.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('on', x === b));
+          main.querySelector('#watch').hidden = b.dataset.v !== 'watch'; learnEl.hidden = b.dataset.v !== 'learn';
+          if (b.dataset.v !== 'watch') player.stop();
+          window.dispatchEvent(new Event('resize'));
+        });
+      }
     }
     else if (PY[p.id]) pyPage(p);
     else if (CodeLessons.LESSONS[p.id]) aiPage(p);

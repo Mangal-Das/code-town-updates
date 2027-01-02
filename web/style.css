@@ -611,3 +611,18 @@ a.btn{text-decoration:none}
 .nvsvg .nvname{font:800 13px Nunito,sans-serif;fill:var(--ink)}.nvsvg .nvbr{stroke:var(--line);stroke-width:2}
 .nvsvg .nvjoin{stroke:var(--sun);stroke-width:3;stroke-dasharray:6 5}.nvsvg .nvmerge{fill:none;stroke:var(--sun);stroke-width:3.5;opacity:.9}
 .svhelpb{font-size:13px;font-weight:800}.svhelpb[hidden],.svhelp[hidden]{display:none}.svhelp{padding:10px 14px;border-radius:14px;background:var(--panel);font-size:14px;line-height:1.5}.svhelp ol{margin:6px 0 0;padding-left:20px}
+
+/* NumPy stories */
+.nslist{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.nschip{min-height:38px;padding:4px 12px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700}.nschip code{font-family:var(--mono);font-size:13px}.nschip.on{border-color:#8a63d2;background:#8a63d2;color:#fff}
+.sstage .ncell rect{fill:var(--panel2);stroke:var(--line);stroke-width:2}.sstage .ncell text{font:800 17px "JetBrains Mono",monospace;fill:var(--ink)}
+.sstage .ncell.teal rect{fill:var(--teal);stroke:var(--teal)}.sstage .ncell.blue rect{fill:var(--blue);stroke:var(--blue)}.sstage .ncell.teal>text:first-of-type,.sstage .ncell.blue>text:first-of-type{fill:#fff}
+.sstage .ncell.hi rect{fill:var(--sun);stroke:var(--ink)}.sstage .ncell.good rect{fill:light-dark(#d8f3e3,#173a27);stroke:var(--good)}.sstage .ncell.bad rect{fill:light-dark(#fde0dc,#4a1f1a);stroke:var(--bad)}.sstage .ncell.ghost rect{fill:none;stroke-dasharray:4 4}
+.sstage .ntag,.sstage .nsub{font:700 12px Nunito,sans-serif;fill:var(--soft)}
+.sstage .nbar rect{fill:var(--coral);stroke:var(--ink);stroke-width:1.5}.sstage .nbar .nhead{fill:var(--sun);stroke:var(--ink);stroke-width:1.5}.sstage .nbar .nbv{font:800 13px "JetBrains Mono",monospace;fill:#fff}
+.sstage .nbar.teal rect{fill:var(--teal)}.sstage .nbar.blue rect{fill:var(--blue)}.sstage .nbar.good rect{fill:var(--good)}.sstage .nbar.hi rect{fill:var(--sun)}.sstage .nbar.hi .nbv{fill:var(--ink)}
+.sstage .ntagb rect{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}.sstage .ntagb text{font:800 12px "JetBrains Mono",monospace;fill:var(--ink)}
+.sstage .ntx{font:700 16px Nunito,sans-serif;fill:var(--ink)}.sstage .nbig{font:800 22px "JetBrains Mono",monospace;fill:var(--ink)}.sstage .nsmall{font:700 13px Nunito,sans-serif;fill:var(--soft)}
+.sstage .ncode{font:800 17px "JetBrains Mono",monospace;fill:#8a63d2}.sstage .ngood{font:800 15px Nunito,sans-serif;fill:var(--good)}.sstage .nbad{font:800 15px Nunito,sans-serif;fill:var(--bad)}
+.sstage .nbox rect{fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:6 5}.sstage .nbox text{font:800 15px "JetBrains Mono",monospace;fill:var(--ink)}
+.sstage .narrow line{stroke:var(--soft);stroke-width:2.5}.sstage .narrow.hi line{stroke:var(--coral);stroke-width:3.5}.sstage .narrow text{font:700 13px Nunito,sans-serif;fill:var(--soft)}.sstage .narrh{fill:var(--soft)}
+.sstage text{font-variant-ligatures:none}
